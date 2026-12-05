@@ -1,26 +1,103 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // JxShoes Worker (OpenNext Cloudflare). ALWAYS deploy through an environment:
+  //   npm run release                → staging
+  //   npm run release -- --env production
+  // The top-level block holds shared config only; per-environment bindings
+  // (D1/R2/KV/Queue) live in the env blocks below so staging and production
+  // data stay fully isolated. Secrets are set with `wrangler secret put
+  // --env <staging|production>` — never committed here.
   "name": "jxshoes",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2024-12-30",
+  "compatibility_date": "2026-12-01",
   "compatibility_flags": [
     "nodejs_compat"
   ],
-  // Secrets are managed via `wrangler secret put`, never committed here.
-  "keep_vars": true,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "TBD-jxshoes",
-      "database_id": "TBD",
-      "migrations_dir": "d1/migrations"
-    }
-  ],
   "ai": {
     "binding": "AI"
+  },
+  "env": {
+    "staging": {
+      "name": "jxshoes-staging",
+      "workers_dev": true,
+      // Runtime site URL (metadataBase, sitemap, robots, canonical URLs).
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://jxshoes-staging.standby-app.workers.dev",
+        "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "jxshoes-staging",
+          "database_id": "79429df1-02d5-4234-ad82-52932549a40d",
+          "migrations_dir": "d1/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "jxshoes-staging"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG_CACHE",
+          "id": "42e534b62c694d81aded9f6b885fba15"
+        }
+      ],
+      "queues": {
+        // Producer-only for now: the email consumer handler lands with the
+        // G2 queue milestone (docs/adr/ADR-002-cloudflare-only.md).
+        "producers": [
+          {
+            "binding": "EMAIL_QUEUE",
+            "queue": "jxshoes-staging-emails"
+          }
+        ]
+      }
+    },
+    "production": {
+      // Production resources are created at the production cutover milestone.
+      // The placeholder database_id is intentionally invalid so an accidental
+      // `wrangler deploy --env production` fails loudly instead of shipping
+      // a half-bound worker.
+      "name": "jxshoes",
+      "workers_dev": true,
+      "vars": {
+        "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "jxshoes-prod",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "d1/migrations"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "jxshoes-prod"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG_CACHE",
+          "id": "00000000000000000000000000000000"
+        }
+      ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "EMAIL_QUEUE",
+            "queue": "jxshoes-prod-emails"
+          }
+        ]
+      }
+    }
   }
 }

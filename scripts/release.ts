@@ -137,36 +137,43 @@ async function main(): Promise<void> {
   if (!(await step("Secret scan", () => run("node", ["scripts/secret-scan.mjs"])))) fail("secret scan");
 
   if (deployEnabled) {
-    // ── 6. D1 backup bookmark (Time Travel restore point) ──────────────────
+    // ── 6. D1 backup (export + Time Travel restore point) ───────────────────
     if (migrateEnabled) {
       if (skipBackup) {
         console.log("\x1b[33m⚠ D1 backup SKIPPED (--skip-backup) — migration will run without a restore point.\x1b[0m");
       } else if (
-        !(await step("D1 backup bookmark (Time Travel)", () => {
+        !(await step("D1 backup (export + Time Travel point)", () => {
+          const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+          const exportPath = `backups/${env.d1Database}-${stamp}.sql`;
+          // Portable file backup (works on every wrangler version).
           const r = capture("npx", [
             "wrangler",
             "d1",
-            "time-travel",
-            "bookmark",
+            "export",
             env.d1Database,
             "--remote",
-            "--json",
+            "--output",
+            exportPath,
           ]);
-          if (!r.ok) {
+          if (!r.ok || !existsSync(resolve(exportPath))) {
             console.error(r.stdout + r.stderr);
             console.error(
-              `Could not create a Time Travel bookmark for ${env.d1Database}.\n` +
+              `D1 export failed for ${env.d1Database}.\n` +
                 `Refusing to migrate without a backup. Create the database or pass --skip-backup to override.`
             );
             return false;
           }
-          try {
-            const parsed = JSON.parse(r.stdout) as { result?: { bookmark_id?: string } };
-            bookmarkId = parsed.result?.bookmark_id;
-          } catch {
-            /* non-JSON output — bookmark id stays unknown but the bookmark exists */
+          bookmarkId = stamp; // restore reference
+          console.log(`Backup file: ${exportPath}`);
+          // Newer wranglers also support a Time Travel bookmark — best effort.
+          const b = capture("npx", ["wrangler", "d1", "time-travel", "bookmark", env.d1Database, "--remote"]);
+          if (b.ok) {
+            console.log("Time Travel bookmark created (in addition to the file export).");
+          } else {
+            console.log(
+              "Time Travel bookmark subcommand unavailable in this wrangler — the file export above is the restore point; wrangler d1 time-travel restore can also target the pre-migration timestamp."
+            );
           }
-          console.log(`Restore point${bookmarkId ? `: bookmark ${bookmarkId}` : " created (id not reported)"}`);
           return true;
         }))
       ) {
@@ -178,7 +185,16 @@ async function main(): Promise<void> {
     if (migrateEnabled) {
       if (
         !(await step("D1 migrations", () =>
-          run("npx", ["wrangler", "d1", "migrations", "apply", env.d1Database, "--remote"])
+          run("npx", [
+            "wrangler",
+            "d1",
+            "migrations",
+            "apply",
+            env.d1Database,
+            "--remote",
+            "--env",
+            env.wranglerEnv,
+          ])
         ))
       ) {
         fail("d1 migrations");
@@ -221,7 +237,7 @@ async function main(): Promise<void> {
   banner("Release summary");
   console.log(`Environment:      ${envName}`);
   console.log(`D1 database:      ${env.d1Database}`);
-  console.log(`Backup bookmark:  ${bookmarkId ?? (skipBackup ? "SKIPPED" : "created (id not reported)")}`);
+  console.log(`Backup:            ${bookmarkId ? `backups/${env.d1Database}-${bookmarkId}.sql` : (skipBackup ? "SKIPPED" : "created")}`);
   console.log(`Deployed URL:     ${deployedUrl ?? "— (checks-only run)"}`);
   console.log(`Rollback:         docs/deployment.md § Rollback`);
   console.log("\n\x1b[32mRelease completed successfully.\x1b[0m");

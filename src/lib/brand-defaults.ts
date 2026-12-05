@@ -24,7 +24,7 @@ export const DEFAULT_TAGLINE = "Online shoe store — nationwide delivery in Ban
  * in docs/agent/OWNER_INPUTS.md.
  */
 export const DEFAULT_SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://jxshoes.workers.dev";
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://jxshoes-staging.standby-app.workers.dev";
 
 /** Absolute URL helper — joins a path onto the site URL without double slashes. */
 export function siteUrl(path = ""): string {

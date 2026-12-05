@@ -50,3 +50,41 @@ interface WorkersAiTextResponse {
 interface WorkersAi {
   run(model: string, input: Record<string, unknown>): Promise<WorkersAiTextResponse>;
 }
+
+// R2 bucket binding (wrangler.jsonc env → "r2_buckets": [{"binding": "BUCKET"}]).
+// Media storage (G2 replaces Cloudinary/Supabase Storage with this).
+interface R2ObjectMetadata {
+  size?: number;
+  uploaded?: Date;
+  [key: string]: unknown;
+}
+interface R2Object {
+  key: string;
+  size: number;
+  metadata?: R2ObjectMetadata;
+}
+interface R2Bucket {
+  put(key: string, value: ArrayBuffer | ReadableStream | string, options?: Record<string, unknown>): Promise<R2Object | null>;
+  get(key: string): Promise<R2Object["key"] extends never ? never : (R2ObjectBody | null)>;
+  head(key: string): Promise<R2Object | null>;
+  delete(key: string | string[]): Promise<void>;
+  list(options?: { limit?: number; prefix?: string }): Promise<{ objects: R2Object[]; truncated: boolean }>;
+}
+interface R2ObjectBody extends R2Object {
+  body: ReadableStream;
+}
+
+// KV namespace binding (wrangler.jsonc env → "kv_namespaces": [{"binding": "CONFIG_CACHE"}]).
+// Settings/config cache with version-bumped invalidation (G2 dynamic-config milestone).
+interface KVNamespace {
+  get(key: string, options?: { type?: "text" | "json" }): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
+// Queue producer binding (wrangler.jsonc env → "queues.producers": [{"binding": "EMAIL_QUEUE"}]).
+// Email/SMS job queue (G2 producer/consumer milestone; consumer handler ships then).
+interface Queue<T = unknown> {
+  send(message: T): Promise<void>;
+  sendBatch(messages: Array<{ body: T }>): Promise<void>;
+}
