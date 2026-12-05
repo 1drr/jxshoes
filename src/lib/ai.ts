@@ -19,6 +19,23 @@ function getBinding(): WorkersAi | null {
   }
 }
 
+/**
+ * The Workers AI binding currently returns the OpenAI-compatible chat
+ * completion shape (choices[0].message.content); older deployments used a
+ * flat {response} string. Accept both (verified against the live binding
+ * via /api/admin/ai-check — see G2-8 notes in WORKLOG.md).
+ */
+function extractModelText(res: unknown): string | null {
+  const r = res as {
+    response?: unknown;
+    choices?: Array<{ message?: { content?: unknown } }>;
+  };
+  const direct = typeof r.response === "string" ? r.response : null;
+  const viaChoice = typeof r.choices?.[0]?.message?.content === "string" ? r.choices[0].message.content : null;
+  const text = direct ?? viaChoice;
+  return text && text.trim() ? text.trim() : null;
+}
+
 async function runBinding(messages: Array<{ role: string; content: string }>, timeoutMs: number): Promise<string | null> {
   const ai = getBinding();
   if (!ai) return null;
@@ -31,8 +48,7 @@ async function runBinding(messages: Array<{ role: string; content: string }>, ti
     new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
   ]);
   if (!res) throw new Error("binding timeout");
-  const text = (res as WorkersAiTextResponse).response;
-  return typeof text === "string" && text.trim() ? text.trim() : null;
+  return extractModelText(res);
 }
 
 async function runRest(messages: Array<{ role: string; content: string }>, timeoutMs: number): Promise<string | null> {
@@ -52,9 +68,8 @@ async function runRest(messages: Array<{ role: string; content: string }>, timeo
       console.warn("[ai] REST fallback failed", res.status, await res.text().catch(() => ""));
       return null;
     }
-    const json = (await res.json()) as { result?: WorkersAiTextResponse };
-    const text = json.result?.response;
-    return typeof text === "string" && text.trim() ? text.trim() : null;
+    const json = (await res.json()) as { result?: unknown };
+    return extractModelText(json.result);
   } finally {
     clearTimeout(timer);
   }
