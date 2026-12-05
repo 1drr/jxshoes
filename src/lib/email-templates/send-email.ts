@@ -64,12 +64,54 @@ class LogTransport implements MailTransport {
   }
 }
 
+class QueuedTransport implements MailTransport {
+  /**
+   * G2-7 queue transport: enqueues the rendered message on EMAIL_QUEUE and
+   * lets the ops Worker consumer pick a provider (Cloudflare Email Service
+   * send binding, generic HTTP provider, or log-only). Idempotency: a KV
+   * marker per idempotency key prevents duplicate enqueues for retries.
+   */
+  async send(email: OutboundEmail): Promise<SendTemplateEmailResult> {
+    const { getCloudflareContext } = await import('@opennextjs/cloudflare')
+    const { env } = getCloudflareContext() as unknown as {
+      env?: { EMAIL_QUEUE?: { send: (body: unknown) => Promise<void> }; CONFIG_CACHE?: KVNamespaceLike }
+    }
+    if (!env?.EMAIL_QUEUE) throw new MailNotConfiguredError()
+    const kv = env.CONFIG_CACHE
+    if (kv) {
+      const marker = `email-sent:${email.idempotencyKey}`
+      const existing = await kv.get(marker)
+      if (existing) return { sent: false, reason: 'recipient_suppressed' }
+      await kv.put(marker, new Date().toISOString(), { expirationTtl: 7 * 24 * 3600 })
+    }
+    await env.EMAIL_QUEUE.send({
+      kind: 'email',
+      to: email.to,
+      fromName: email.fromName,
+      fromAddress: email.fromAddress,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      label: email.label,
+      idempotencyKey: email.idempotencyKey,
+      ...(email.replyTo ? { replyTo: email.replyTo } : {}),
+    })
+    return { sent: true }
+  }
+}
+
+type KVNamespaceLike = {
+  get(key: string): Promise<string | null>
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>
+}
+
 function createTransport(): MailTransport {
   switch (process.env['MAIL_TRANSPORT']) {
     case 'log':
       return new LogTransport()
-    // G2: add real providers here (Cloudflare Email Sending / external API),
-    // selected via env, each implementing MailTransport.
+    // G2-7: queue-backed delivery (ops Worker consumer + providers).
+    case 'queue':
+      return new QueuedTransport()
     default:
       return new NotConfiguredTransport()
   }

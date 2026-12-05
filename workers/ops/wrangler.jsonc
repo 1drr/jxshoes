@@ -1,0 +1,66 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // JxShoes ops Worker — the non-Next companion (WebSocket live visitors,
+  // Durable Object rate limiting, email/SMS queue consumers). Deployed by
+  // `npm run release` BEFORE the main Worker (the main Worker binds to it
+  // through the OPS service binding). Environments mirror the main app:
+  //   workers/ops/wrangler.jsonc --env staging | --env production
+  "name": "jxshoes-ops",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "LIVE_VISITORS", "class_name": "LiveVisitors" },
+      { "name": "RATE_LIMITER", "class_name": "RateLimiter" }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LiveVisitors", "RateLimiter"]
+    }
+  ],
+  // Cloudflare Email Service send binding (requires a verified domain, set
+  // EMAIL_FROM_ADDRESS to activate; staging without a domain logs only).
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "remote": true
+    }
+  ],
+  "env": {
+    "staging": {
+      "name": "jxshoes-staging-ops",
+      "workers_dev": true,
+      "durable_objects": {
+        "bindings": [
+          { "name": "LIVE_VISITORS", "class_name": "LiveVisitors" },
+          { "name": "RATE_LIMITER", "class_name": "RateLimiter" }
+        ]
+      },
+      "queues": {
+        "consumers": [
+          { "queue": "jxshoes-staging-emails", "max_batch_size": 10, "max_batch_timeout": 5 },
+          { "queue": "jxshoes-staging-sms", "max_batch_size": 10, "max_batch_timeout": 5 }
+        ]
+      }
+    },
+    "production": {
+      "name": "jxshoes-ops",
+      "workers_dev": true,
+      "durable_objects": {
+        "bindings": [
+          { "name": "LIVE_VISITORS", "class_name": "LiveVisitors" },
+          { "name": "RATE_LIMITER", "class_name": "RateLimiter" }
+        ]
+      },
+      "queues": {
+        "consumers": [
+          { "queue": "jxshoes-prod-emails", "max_batch_size": 10, "max_batch_timeout": 5 },
+          { "queue": "jxshoes-prod-sms", "max_batch_size": 10, "max_batch_timeout": 5 }
+        ]
+      }
+    }
+  }
+}

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { eligibleProducts, itemPrice } from "@/lib/style-filter";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getServerD1 } from "@/server/d1/client";
+import { checkRateLimit } from "@/server/rate-limit";
 import { getRepositories } from "@/server/repositories";
 import type { Product } from "@/server/repositories/types";
 import { runStylistModel } from "@/lib/ai";
@@ -141,12 +142,17 @@ function fallbackPick(
 
 export async function POST(req: Request) {
   try {
-    // Unauthenticated LLM endpoint — throttle per IP to prevent token abuse.
-    if (!rateLimit(`style-finder:${clientIp(req)}`, 15, 60_000)) {
-      return NextResponse.json(
-        { error: "অনেক বেশি রিকোয়েস্ট। এক মিনিট পর আবার চেষ্টা করুন।", picks: [], message: "" },
-        { status: 429 },
-      );
+    // Unauthenticated LLM endpoint — throttle per IP to prevent token abuse
+    // (G2-6: distributed via the ops Durable Object, D1 fallback).
+    const db = getServerD1();
+    if (db) {
+      const limit = await checkRateLimit(db, "style-finder", req, 15, 60);
+      if (!limit.ok) {
+        return NextResponse.json(
+          { error: "অনেক বেশি রিকোয়েস্ট। এক মিনিট পর আবার চেষ্টা করুন।", picks: [], message: "" },
+          { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+        );
+      }
     }
 
     const json = await req.json();

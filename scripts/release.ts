@@ -202,6 +202,29 @@ async function main(): Promise<void> {
     }
 
     // ── 8. Deploy ──────────────────────────────────────────────────────────
+    // 8a. The ops Worker first (WebSocket presence, DO rate limiting,
+    //     email/SMS queue consumers) — the main Worker binds to it via the
+    //     OPS service binding, so the target must exist before deploy.
+    if (deployEnabled) {
+      if (
+        !(await step(`Deploy ops Worker (env ${envName})`, () => {
+          const r = capture("npx", [
+            "wrangler",
+            "deploy",
+            "--env",
+            env.wranglerEnv,
+            "-c",
+            "workers/ops/wrangler.jsonc",
+          ]);
+          process.stdout.write(r.stdout);
+          process.stderr.write(r.stderr);
+          return r.ok;
+        }))
+      ) {
+        fail("ops deploy");
+      }
+    }
+    // 8b. Main Worker.
     if (
       !(await step(`Deploy (wrangler, env ${envName})`, () => {
         const r = capture("npx", ["wrangler", "deploy", "--env", env.wranglerEnv]);

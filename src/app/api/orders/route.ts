@@ -6,7 +6,7 @@
  */
 import { getServerD1 } from "@/server/d1/client";
 import { d1OrdersRepository, OrderEngineError } from "@/server/repositories/d1/orders";
-import { checkRateLimit, rateLimitKey } from "@/server/rate-limit";
+import { checkRateLimit } from "@/server/rate-limit";
 import { hasApiHeader } from "@/server/auth/guard";
 
 export const runtime = "nodejs";
@@ -22,8 +22,7 @@ export async function POST(req: Request): Promise<Response> {
   const db = getServerD1();
   if (!db) return json(503, { error: "Order backend unavailable.", code: "no_backend" });
 
-  const key = await rateLimitKey(db, "orders", req);
-  const limit = await checkRateLimit(db, `orders:${key}`, 10, 60);
+  const limit = await checkRateLimit(db, "orders", req, 10, 60);
   if (!limit.ok) {
     return json(429, { error: "Too many order attempts — please wait a moment.", code: "rate_limited" }, {
       "Retry-After": String(limit.retryAfterSec),

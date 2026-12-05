@@ -5,7 +5,7 @@
  * lockout and TOTP verification live in the auth repository.
  */
 import { getServerD1 } from "@/server/d1/client";
-import { checkRateLimit, rateLimitKey } from "@/server/rate-limit";
+import { checkRateLimit } from "@/server/rate-limit";
 import { hasApiHeader } from "@/server/auth/guard";
 import { authenticate, AuthError } from "@/server/repositories/d1/auth-users";
 import { sessionCookieHeader } from "@/server/auth/session";
@@ -23,8 +23,7 @@ export async function POST(req: Request): Promise<Response> {
   const db = getServerD1();
   if (!db) return denied(503, "Auth backend unavailable.", "no_backend");
 
-  const key = await rateLimitKey(db, "login", req);
-  const limit = await checkRateLimit(db, `login:${key}`, 10, 5 * 60);
+  const limit = await checkRateLimit(db, "login", req, 10, 5 * 60);
   if (!limit.ok) {
     return denied(429, "Too many sign-in attempts. Please wait a few minutes.", "rate_limited", {
       "Retry-After": String(limit.retryAfterSec),

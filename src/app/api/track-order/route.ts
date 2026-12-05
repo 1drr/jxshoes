@@ -5,7 +5,7 @@
  */
 import { getServerD1 } from "@/server/d1/client";
 import { d1OrdersRepository } from "@/server/repositories/d1/orders";
-import { checkRateLimit, rateLimitKey } from "@/server/rate-limit";
+import { checkRateLimit } from "@/server/rate-limit";
 import { hasApiHeader } from "@/server/auth/guard";
 
 export const runtime = "nodejs";
@@ -18,8 +18,7 @@ export async function POST(req: Request): Promise<Response> {
   if (!db) {
     return new Response(JSON.stringify({ error: "Backend unavailable." }), { status: 503, headers: { "Content-Type": "application/json" } });
   }
-  const key = await rateLimitKey(db, "track-order", req);
-  const limit = await checkRateLimit(db, `track:${key}`, 15, 60);
+  const limit = await checkRateLimit(db, "track", req, 15, 60);
   if (!limit.ok) {
     return new Response(JSON.stringify({ error: "Too many lookups — please wait." }), {
       status: 429,

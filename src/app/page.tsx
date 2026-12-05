@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { ProductCard } from "@/components/store/ProductCard";
+import { LiveVisitorsBadge } from "@/components/store/LiveVisitorsBadge";
 import { Button } from "@/components/ui/button";
 import { categoriesQuery, productsQuery, publicSettingsQuery } from "@/lib/store";
 import { latestReviewsQuery, publicReviewStatsQuery, type ReviewWithProduct } from "@/lib/catalog";
@@ -107,8 +108,11 @@ export default function Home() {
           className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-accent from-0% via-accent/55 via-28% to-transparent to-52% md:block"
         />
         <div className="mx-auto flex max-w-7xl flex-col justify-center px-4 py-8 md:absolute md:inset-0 md:py-0">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-primary w-fit">
-            <Sparkles className="size-3.5" /> New Season · 100% Combed Cotton
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-primary w-fit">
+              <Sparkles className="size-3.5" /> New Season · 100% Combed Cotton
+            </div>
+            <LiveVisitorsBadge />
           </div>
           <h1 className="mt-3 max-w-lg text-6xl font-extrabold uppercase leading-none text-primary md:text-8xl">
             Wear the calm

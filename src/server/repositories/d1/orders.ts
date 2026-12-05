@@ -70,6 +70,14 @@ export function couponCheckReason(
   return "ok";
 }
 
+/** ISO string | boolean | epoch → unixepoch seconds (truthy-but-invalid → now). */
+function toEpoch(v: unknown): number | null {
+  if (v == null || v === false || v === "") return null;
+  if (typeof v === "number" && Number.isFinite(v)) return v > 1e12 ? Math.floor(v / 1000) : v;
+  const t = new Date(String(v)).getTime();
+  return Number.isFinite(t) ? Math.floor(t / 1000) : now();
+}
+
 // ── Repository ─────────────────────────────────────────────────────────────
 
 export function d1OrdersRepository(db: D1Database): OrdersRepository & {
@@ -439,6 +447,14 @@ export function d1OrdersRepository(db: D1Database): OrdersRepository & {
       if (patch.note !== undefined) {
         sets.push("note = ?");
         vals.push(patch.note);
+      }
+      if (patch.confirmation_sms_sent_at !== undefined) {
+        sets.push("confirmation_sms_sent_at = ?");
+        vals.push(toEpoch(patch.confirmation_sms_sent_at));
+      }
+      if (patch.payment_submitted_at !== undefined) {
+        sets.push("payment_submitted_at = ?");
+        vals.push(toEpoch(patch.payment_submitted_at));
       }
       if (!sets.length) return;
 

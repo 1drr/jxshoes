@@ -8,7 +8,7 @@
 import { getServerD1 } from "@/server/d1/client";
 import { hasApiHeader, jsonWithAuth, requireAdmin, verifyRequest } from "@/server/auth/guard";
 import { d1AuthAdminOps, AuthError } from "@/server/repositories/d1/auth-users";
-import { checkRateLimit, rateLimitKey } from "@/server/rate-limit";
+import { checkRateLimit } from "@/server/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -44,8 +44,7 @@ export async function PUT(req: Request): Promise<Response> {
   const vaultKey = process.env.VAULT_ENCRYPTION_KEY;
   if (!vaultKey) return jsonWithAuth({ error: "TOTP not configured.", code: "no_key" }, { status: 503 });
 
-  const key = await rateLimitKey(db, "totp-confirm", req);
-  const limit = await checkRateLimit(db, `totp:${key}`, 8, 5 * 60);
+  const limit = await checkRateLimit(db, "totp", req, 8, 5 * 60);
   if (!limit.ok) return jsonWithAuth({ error: "Too many attempts.", code: "rate_limited" }, { status: 429 });
 
   let body: { enrollmentToken?: string; code?: string };

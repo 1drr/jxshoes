@@ -24,11 +24,18 @@
       // Runtime site URL (metadataBase, sitemap, robots, canonical URLs).
       "vars": {
         "NEXT_PUBLIC_SITE_URL": "https://jxshoes-staging.standby-app.workers.dev",
+        "NEXT_PUBLIC_OPS_URL": "https://jxshoes-staging-ops.standby-app.workers.dev",
         "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
       },
       "ai": {
         "binding": "AI"
       },
+      "services": [
+        {
+          "binding": "OPS",
+          "service": "jxshoes-staging-ops"
+        }
+      ],
       "d1_databases": [
         {
           "binding": "DB",
@@ -50,12 +57,16 @@
         }
       ],
       "queues": {
-        // Producer-only for now: the email consumer handler lands with the
-        // G2 queue milestone (docs/adr/ADR-002-cloudflare-only.md).
+        // Producers here; consumers live on the ops Worker
+        // (workers/ops/wrangler.jsonc — email + SMS delivery).
         "producers": [
           {
             "binding": "EMAIL_QUEUE",
             "queue": "jxshoes-staging-emails"
+          },
+          {
+            "binding": "SMS_QUEUE",
+            "queue": "jxshoes-staging-sms"
           }
         ]
       }
@@ -73,6 +84,12 @@
       "ai": {
         "binding": "AI"
       },
+      "services": [
+        {
+          "binding": "OPS",
+          "service": "jxshoes-ops"
+        }
+      ],
       "d1_databases": [
         {
           "binding": "DB",
@@ -98,6 +115,10 @@
           {
             "binding": "EMAIL_QUEUE",
             "queue": "jxshoes-prod-emails"
+          },
+          {
+            "binding": "SMS_QUEUE",
+            "queue": "jxshoes-prod-sms"
           }
         ]
       }

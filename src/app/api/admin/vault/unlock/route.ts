@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminRoute } from "@/lib/auth";
+import { getServerD1 } from "@/server/d1/client";
+import { checkRateLimit as checkDistributedLimit } from "@/server/rate-limit";
 import { getD1 } from "@/lib/d1";
 import {
   VaultConfigError,
@@ -18,41 +20,6 @@ const requireAdmin = requireAdminRoute;
 
 function unavailable(message: string) {
   return NextResponse.json({ error: message }, { status: 503 });
-}
-
-/* ------------------------------------------------------------------ */
-/* In-memory rate limit: max 5 PIN attempts / 5 min per IP.            */
-/* Deliberately module-level Map (not D1) — a per-isolate brake is     */
-/* enough for a 15-minute unlock token and adds no DB round-trips.     */
-/* ------------------------------------------------------------------ */
-
-const ATTEMPT_WINDOW_MS = 5 * 60_000;
-const MAX_ATTEMPTS = 5;
-const attempts = new Map<string, { count: number; resetAt: number }>();
-
-function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || "unknown";
-}
-
-function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec: number } {
-  const now = Date.now();
-  if (attempts.size > 1_000) {
-    // Opportunistic cleanup so the map cannot grow unbounded across isolates.
-    for (const [key, entry] of attempts) {
-      if (now > entry.resetAt) attempts.delete(key);
-    }
-  }
-  const entry = attempts.get(ip);
-  if (!entry || now > entry.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + ATTEMPT_WINDOW_MS });
-    return { allowed: true, retryAfterSec: 0 };
-  }
-  entry.count += 1;
-  return {
-    allowed: entry.count <= MAX_ATTEMPTS,
-    retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
-  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -88,12 +55,17 @@ export async function POST(req: Request) {
   const guard = await requireAdmin(req);
   if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
-  const limit = checkRateLimit(clientIp(req));
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { ok: false, error: `Too many PIN attempts. Try again in ${limit.retryAfterSec}s.` },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
-    );
+  // G2-6: distributed limiter (ops DO first, D1 fallback) — 5 attempts per
+  // 5 minutes per IP, matching the engine's PIN guard.
+  const d1 = getServerD1();
+  if (d1) {
+    const limit = await checkDistributedLimit(d1, "vault-pin", req, 5, 5 * 60);
+    if (!limit.ok) {
+      return NextResponse.json(
+        { ok: false, error: `Too many PIN attempts. Try again in ${limit.retryAfterSec}s.` },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } },
+      );
+    }
   }
 
   let body: { pin?: unknown };

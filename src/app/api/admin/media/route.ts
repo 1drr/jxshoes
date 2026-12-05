@@ -142,11 +142,17 @@ export async function POST(req: Request): Promise<Response> {
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const sniffed = sniff(bytes);
+    // Video container signatures: ftyp brand box covers MP4 + MOV; EBML
+    // covers WebM + MKV.
+    const videoSignatures = new Set(["video/mp4", "video/x-matroska"]);
     let mime: string;
     let ext: string;
     if (isVideo) {
       if (!VIDEO_TYPES[declared]) {
         return jsonWithAuth({ error: "Unsupported video type. Use MP4, WebM or MOV." }, { status: 415 });
+      }
+      if (!sniffed || !videoSignatures.has(sniffed)) {
+        return jsonWithAuth({ error: "File content is not a recognized video container." }, { status: 415 });
       }
       mime = declared;
       ext = VIDEO_TYPES[declared];
@@ -157,7 +163,9 @@ export async function POST(req: Request): Promise<Response> {
           { status: 415 },
         );
       }
-      if (sniffed && sniffed !== declared) {
+      // Positive signature required: content must sniff as the declared
+      // image type (a text file renamed .png is rejected).
+      if (sniffed !== declared) {
         return jsonWithAuth({ error: "File content does not match its type." }, { status: 415 });
       }
       mime = declared;
