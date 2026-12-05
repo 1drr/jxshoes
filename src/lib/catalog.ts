@@ -16,7 +16,7 @@ export type ProductCategoryPair = { product_id: string; category_id: string };
 
 export const productCategoriesQuery = queryOptions({
   queryKey: ["product-categories"],
-  queryFn: () => getRepositories().catalog.listCategoryPairs(),
+  queryFn: async () => (await getRepositories()).catalog.listCategoryPairs(),
 });
 
 /** Union membership: does this product belong to the category (primary or junction)? */
@@ -105,7 +105,7 @@ export function parseSizeChart(v: Json | null | undefined): SizeChartRow[] | nul
 export const productReviewsQuery = (productId: string) =>
   queryOptions({
     queryKey: ["reviews", productId],
-    queryFn: () => getRepositories().reviews.productReviews(productId),
+    queryFn: async () => (await getRepositories()).reviews.productReviews(productId),
   });
 
 export const reviewStats = (reviews: Review[]) => {
@@ -124,12 +124,12 @@ export const reviewDistribution = (reviews: Review[]) => {
 export const latestReviewsQuery = queryOptions({
   queryKey: ["reviews-latest"],
   staleTime: 60_000,
-  queryFn: () => getRepositories().reviews.latestReviews(10),
+  queryFn: async () => (await getRepositories()).reviews.latestReviews(10),
 });
 
 /** Honest aggregate for the homepage — real count/avg from the reviews table. */
 export const publicReviewStatsQuery = queryOptions({
   queryKey: ["review-stats"],
   staleTime: 60_000,
-  queryFn: () => getRepositories().reviews.reviewStats(),
+  queryFn: async () => (await getRepositories()).reviews.reviewStats(),
 });

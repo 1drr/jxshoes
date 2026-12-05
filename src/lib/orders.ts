@@ -9,21 +9,21 @@ import type { CouponCheckResult, PlaceOrderInput } from "@/server/repositories/t
 export type { CouponCheckResult };
 
 export async function checkCoupon(code: string, subtotal: number): Promise<CouponCheckResult> {
-  return getRepositories().orders.checkCoupon(code, subtotal);
+  return (await getRepositories()).orders.checkCoupon(code, subtotal);
 }
 
 export async function placeOrder(input: PlaceOrderInput): Promise<number> {
-  return getRepositories().orders.placeOrder(input);
+  return (await getRepositories()).orders.placeOrder(input);
 }
 
 export async function trackOrder(orderNumber: number, phone: string) {
-  return getRepositories().orders.trackOrder(orderNumber, phone);
+  return (await getRepositories()).orders.trackOrder(orderNumber, phone);
 }
 
 export async function deliveryPaymentInfo(orderNumber: number, phone: string) {
-  return getRepositories().orders.deliveryPaymentInfo(orderNumber, phone);
+  return (await getRepositories()).orders.deliveryPaymentInfo(orderNumber, phone);
 }
 
 export async function submitDeliveryPayment(orderNumber: number, phone: string, sender: string) {
-  return getRepositories().orders.submitDeliveryPayment(orderNumber, phone, sender);
+  return (await getRepositories()).orders.submitDeliveryPayment(orderNumber, phone, sender);
 }

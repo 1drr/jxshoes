@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const repo = getRepositories();
+    const repo = await getRepositories();
     const [slugs, cats] = await Promise.all([
       repo.catalog.listActiveProductSlugs(),
       repo.catalog.listCategories(),

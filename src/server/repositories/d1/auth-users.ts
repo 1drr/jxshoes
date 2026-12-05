@@ -10,14 +10,12 @@
  *    change). TOTP optional per account.
  */
 import type { D1Database } from "@cloudflare/workers-types";
-import { cookies } from "next/headers";
 import { iso } from "../../d1/client";
 import { hashPassword, verifyPassword } from "../../auth/crypto";
 import {
   createSession,
   newSessionToken,
   revokeSession,
-  SESSION_COOKIE,
   verifySessionToken,
   type VerifiedSession,
 } from "../../auth/session";
@@ -164,18 +162,12 @@ export async function bootstrapFirstAdmin(
 export function d1AuthRepository(db: D1Database): AuthRepository {
   return {
     async getSession(): Promise<SessionInfo | null> {
-      try {
-        const store = await cookies();
-        const token = store.get(SESSION_COOKIE)?.value;
-        if (!token) return null;
-        const verified = await verifySessionToken(db, token);
-        return verified
-          ? { userId: verified.userId, email: verified.email, accessToken: null }
-          : null;
-      } catch {
-        // cookies() unavailable in this context (build/prerender)
-        return null;
-      }
+      // Session reads in RSC would need next/headers, which is banned from
+      // this module (client bundle traces). Every getSession consumer is a
+      // client component (the http repository answers those); server code
+      // uses guard.ts verifyRequest(req), which reads the cookie from the
+      // Request directly.
+      return null;
     },
 
     async signIn(email: string, password: string): Promise<SessionInfo> {
@@ -184,13 +176,8 @@ export function d1AuthRepository(db: D1Database): AuthRepository {
     },
 
     async signOut() {
-      try {
-        const store = await cookies();
-        const token = store.get(SESSION_COOKIE)?.value;
-        if (token) await revokeSession(db, token);
-      } catch {
-        // no cookie context — nothing to revoke
-      }
+      // Revocation happens in POST /api/auth/logout (cookie read from the
+      // Request); this method intentionally does nothing server-side.
     },
 
     onAuthStateChange(_callback: (session: SessionInfo | null) => void): () => void {

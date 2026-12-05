@@ -3,6 +3,7 @@ import { z } from "zod";
 import { eligibleProducts, itemPrice } from "@/lib/style-filter";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { getRepositories } from "@/server/repositories";
+import type { Product } from "@/server/repositories/types";
 import { runStylistModel } from "@/lib/ai";
 import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
@@ -151,9 +152,9 @@ export async function POST(req: Request) {
     const json = await req.json();
     const data = input.parse(json);
 
-    let rows: Awaited<ReturnType<ReturnType<typeof getRepositories>["catalog"]["listActiveProducts"]>>;
+    let rows: Product[];
     try {
-      rows = await getRepositories().catalog.listActiveProducts();
+      rows = await (await getRepositories()).catalog.listActiveProducts();
     } catch {
       return NextResponse.json({ error: "Catalog unavailable. Please try again.", picks: [], message: "" }, { status: 500 });
     }

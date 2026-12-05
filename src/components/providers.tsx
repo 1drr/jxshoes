@@ -31,8 +31,8 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   useEffect(() => {
-    getRepositories()
-      .settings.publicStoreSettings()
+    void getRepositories()
+      .then((repo) => repo.settings.publicStoreSettings())
       .then((data) => {
         if (data?.meta_pixel_id) void initMetaPixel(data.meta_pixel_id);
       })

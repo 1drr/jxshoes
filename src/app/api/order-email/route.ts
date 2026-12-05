@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     }
 
     const { getRepositories } = await import("@/server/repositories");
-    const order = await getRepositories().orders.getOrderForEmail(
+    const order = await (await getRepositories()).orders.getOrderForEmail(
       parsed.data.orderNumber,
       parsed.data.phone,
     );

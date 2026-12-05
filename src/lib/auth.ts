@@ -6,33 +6,38 @@
  * and sign-in fails with a clean, user-safe message.
  */
 import { getRepositories } from "@/server/repositories";
+import { httpRepositories } from "@/server/repositories/http";
 import type { AppRole, SessionInfo } from "@/server/repositories/types";
 
 export type { SessionInfo, AppRole };
 
 export async function getSession(): Promise<SessionInfo | null> {
   try {
-    return await getRepositories().auth.getSession();
+    return (await getRepositories()).auth.getSession();
   } catch {
     return null;
   }
 }
 
 export async function signIn(email: string, password: string): Promise<SessionInfo> {
-  return getRepositories().auth.signIn(email, password);
+  return (await getRepositories()).auth.signIn(email, password);
 }
 
 export async function signOut(): Promise<void> {
   try {
-    await getRepositories().auth.signOut();
+    await (await getRepositories()).auth.signOut();
   } catch {
     // signing out of a dead session is not an error worth surfacing
   }
 }
 
 export function onAuthStateChange(callback: (session: SessionInfo | null) => void): () => void {
+  // Browser-only subscription (the http repository listens to broadcast
+  // events); server contexts have nothing to observe. httpRepositories is
+  // fetch-only, safe for either bundle.
   try {
-    return getRepositories().auth.onAuthStateChange(callback);
+    if (typeof window === "undefined") return () => undefined;
+    return httpRepositories().auth.onAuthStateChange(callback);
   } catch {
     return () => undefined;
   }
@@ -40,7 +45,7 @@ export function onAuthStateChange(callback: (session: SessionInfo | null) => voi
 
 export async function hasRole(userId: string, role: AppRole): Promise<boolean> {
   try {
-    return await getRepositories().auth.hasRole(userId, role);
+    return (await getRepositories()).auth.hasRole(userId, role);
   } catch {
     return false;
   }
@@ -55,7 +60,7 @@ export function bearerToken(req: Request): string | null {
 /** Verify a bearer token server-side; null when invalid/absent. */
 export async function getUserFromToken(token: string): Promise<SessionInfo | null> {
   try {
-    return await getRepositories().auth.getUserFromToken(token);
+    return (await getRepositories()).auth.getUserFromToken(token);
   } catch {
     return null;
   }

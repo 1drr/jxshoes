@@ -20,23 +20,23 @@ export const finalPrice = (p: Pick<Product, "price" | "sale_price">) =>
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
-  queryFn: () => getRepositories().catalog.listCategories(),
+  queryFn: async () => (await getRepositories()).catalog.listCategories(),
 });
 
 export const productsQuery = queryOptions({
   queryKey: ["products"],
-  queryFn: () => getRepositories().catalog.listActiveProducts(),
+  queryFn: async () => (await getRepositories()).catalog.listActiveProducts(),
 });
 
 export const productQuery = (slug: string) =>
   queryOptions({
     queryKey: ["product", slug],
-    queryFn: () => getRepositories().catalog.getProductBySlug(slug),
+    queryFn: async () => (await getRepositories()).catalog.getProductBySlug(slug),
   });
 
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
-  queryFn: () => getRepositories().settings.adminSettings(),
+  queryFn: async () => (await getRepositories()).settings.adminSettings(),
 });
 
 /** Shopper-safe settings (delivery charges, pixel id) via a narrow RPC; full settings are admin-only. */
@@ -55,7 +55,7 @@ export const publicSettingsQuery = queryOptions({
     } catch {
       // network hiccup — fall through to the repository RPC below
     }
-    return getRepositories().settings.publicStoreSettings();
+    return (await getRepositories()).settings.publicStoreSettings();
   },
 });
 

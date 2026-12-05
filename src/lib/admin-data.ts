@@ -38,124 +38,124 @@ export type {
   AppRole,
 };
 
-const repo = () => getRepositories();
+const repo = async () => getRepositories();
 
 // ── Products ───────────────────────────────────────────────────────────────
 
-export const adminListProducts = (): Promise<Product[]> => repo().catalog.listAllProducts();
+export const adminListProducts = async (): Promise<Product[]> => (await repo()).catalog.listAllProducts();
 
-export const adminListProductIdCategories = (): Promise<
+export const adminListProductIdCategories = async (): Promise<
   Array<Pick<Product, "id" | "category_id">>
-> => repo().catalog.listProductIdCategories();
+> => (await repo()).catalog.listProductIdCategories();
 
-export const adminUpdateProduct = (id: string, patch: ProductUpdate): Promise<void> =>
-  repo().catalog.updateProduct(id, patch);
+export const adminUpdateProduct = async (id: string, patch: ProductUpdate): Promise<void> =>
+  (await repo()).catalog.updateProduct(id, patch);
 
-export const adminInsertProduct = (row: ProductInsert): Promise<{ id: string }> =>
-  repo().catalog.insertProduct(row);
+export const adminInsertProduct = async (row: ProductInsert): Promise<{ id: string }> =>
+  (await repo()).catalog.insertProduct(row);
 
-export const adminDeleteProduct = (id: string): Promise<void> => repo().catalog.deleteProduct(id);
+export const adminDeleteProduct = async (id: string): Promise<void> => (await repo()).catalog.deleteProduct(id);
 
-export const adminListProductCategoryIds = (productId: string): Promise<string[]> =>
-  repo().catalog.listProductCategoryIds(productId);
+export const adminListProductCategoryIds = async (productId: string): Promise<string[]> =>
+  (await repo()).catalog.listProductCategoryIds(productId);
 
-export const adminSetProductCategories = (
+export const adminSetProductCategories = async (
   productId: string,
   toAdd: string[],
   toRemove: string[],
-): Promise<void> => repo().catalog.setProductCategories(productId, toAdd, toRemove);
+): Promise<void> => (await repo()).catalog.setProductCategories(productId, toAdd, toRemove);
 
 // ── Categories ─────────────────────────────────────────────────────────────
 
-export const adminListCategories = (): Promise<Category[]> => repo().catalog.listCategories();
+export const adminListCategories = async (): Promise<Category[]> => (await repo()).catalog.listCategories();
 
-export const adminInsertCategory = (row: CategoryInsert): Promise<void> =>
-  repo().catalog.insertCategory(row);
+export const adminInsertCategory = async (row: CategoryInsert): Promise<void> =>
+  (await repo()).catalog.insertCategory(row);
 
-export const adminUpdateCategory = (id: string, patch: CategoryUpdate): Promise<void> =>
-  repo().catalog.updateCategory(id, patch);
+export const adminUpdateCategory = async (id: string, patch: CategoryUpdate): Promise<void> =>
+  (await repo()).catalog.updateCategory(id, patch);
 
-export const adminDeleteCategory = (id: string): Promise<void> =>
-  repo().catalog.deleteCategory(id);
+export const adminDeleteCategory = async (id: string): Promise<void> =>
+  (await repo()).catalog.deleteCategory(id);
 
 // ── Orders / dispatch / analytics / customers ──────────────────────────────
 
-export const adminListOrders = (): Promise<Order[]> => repo().orders.listOrders();
+export const adminListOrders = async (): Promise<Order[]> => (await repo()).orders.listOrders();
 
-export const adminListOrderItems = (orderId: string): Promise<OrderItem[]> =>
-  repo().orders.listOrderItems(orderId);
+export const adminListOrderItems = async (orderId: string): Promise<OrderItem[]> =>
+  (await repo()).orders.listOrderItems(orderId);
 
-export const adminListAllOrderItems = (): Promise<OrderItem[]> => repo().orders.listAllOrderItems();
+export const adminListAllOrderItems = async (): Promise<OrderItem[]> => (await repo()).orders.listAllOrderItems();
 
-export const adminListOrderEvents = (orderId: string): Promise<OrderEvent[]> =>
-  repo().orders.listOrderEvents(orderId);
+export const adminListOrderEvents = async (orderId: string): Promise<OrderEvent[]> =>
+  (await repo()).orders.listOrderEvents(orderId);
 
-export const adminGetOrder = (id: string): Promise<Order | null> => repo().orders.getOrder(id);
+export const adminGetOrder = async (id: string): Promise<Order | null> => (await repo()).orders.getOrder(id);
 
-export const adminUpdateOrder = (id: string, patch: Partial<Order>): Promise<void> =>
-  repo().orders.updateOrder(id, patch as never);
+export const adminUpdateOrder = async (id: string, patch: Partial<Order>): Promise<void> =>
+  (await repo()).orders.updateOrder(id, patch as never);
 
 // ── Reviews moderation ─────────────────────────────────────────────────────
 
-export const adminListReviews = (): Promise<AdminReview[]> => repo().reviews.listAdminReviews();
+export const adminListReviews = async (): Promise<AdminReview[]> => (await repo()).reviews.listAdminReviews();
 
-export const adminUpdateReview = (
+export const adminUpdateReview = async (
   id: string,
   patch: Partial<Omit<AdminReview, "products" | "id" | "product_id" | "created_at">>,
-): Promise<void> => repo().reviews.updateReview(id, patch);
+): Promise<void> => (await repo()).reviews.updateReview(id, patch);
 
-export const adminDeleteReview = (id: string): Promise<void> => repo().reviews.deleteReview(id);
+export const adminDeleteReview = async (id: string): Promise<void> => (await repo()).reviews.deleteReview(id);
 
 // ── Coupons ────────────────────────────────────────────────────────────────
 
-export const adminListCoupons = (): Promise<Coupon[]> => repo().coupons.listCoupons();
+export const adminListCoupons = async (): Promise<Coupon[]> => (await repo()).coupons.listCoupons();
 
-export const adminUpsertCoupon = (draft: CouponDraft): Promise<void> =>
-  repo().coupons.upsertCoupon(draft);
+export const adminUpsertCoupon = async (draft: CouponDraft): Promise<void> =>
+  (await repo()).coupons.upsertCoupon(draft);
 
-export const adminDeleteCoupon = (id: string): Promise<void> => repo().coupons.deleteCoupon(id);
+export const adminDeleteCoupon = async (id: string): Promise<void> => (await repo()).coupons.deleteCoupon(id);
 
 // ── Settings ───────────────────────────────────────────────────────────────
 
-export const adminSettings = (): Promise<SettingsRow | null> => repo().settings.adminSettings();
+export const adminSettings = async (): Promise<SettingsRow | null> => (await repo()).settings.adminSettings();
 
-export const adminUpdateSettings = (patch: Partial<SettingsRow>): Promise<void> =>
-  repo().settings.updateSettings(patch);
+export const adminUpdateSettings = async (patch: Partial<SettingsRow>): Promise<void> =>
+  (await repo()).settings.updateSettings(patch);
 
 // ── Team ────────────────────────────────────────────────────────────────────
 
-export const adminListTeam = (): Promise<TeamMember[]> => repo().users.listTeam();
+export const adminListTeam = async (): Promise<TeamMember[]> => (await repo()).users.listTeam();
 
-export const adminCreateTeamUser = (
+export const adminCreateTeamUser = async (
   email: string,
   password: string,
   fullName: string,
   role: AppRole,
 ): Promise<{ id: string; email: string | null }> =>
-  repo().users.createTeamUser(email, password, fullName, role);
+  (await repo()).users.createTeamUser(email, password, fullName, role);
 
-export const adminSetUserRole = (userId: string, role: AppRole): Promise<void> =>
-  repo().users.setUserRole(userId, role);
+export const adminSetUserRole = async (userId: string, role: AppRole): Promise<void> =>
+  (await repo()).users.setUserRole(userId, role);
 
 // ── Media library (storage) ────────────────────────────────────────────────
 
-export const adminListStorage = (limit = 2000): Promise<StorageListEntry[]> =>
-  repo().media.listStorage(limit);
+export const adminListStorage = async (limit = 2000): Promise<StorageListEntry[]> =>
+  (await repo()).media.listStorage(limit);
 
-export const adminCreateSignedUrls = (
+export const adminCreateSignedUrls = async (
   paths: string[],
   expiresInSeconds: number,
-): Promise<Map<string, string>> => repo().media.createSignedUrls(paths, expiresInSeconds);
+): Promise<Map<string, string>> => (await repo()).media.createSignedUrls(paths, expiresInSeconds);
 
-export const adminCreateSignedUrl = (
+export const adminCreateSignedUrl = async (
   path: string,
   expiresInSeconds: number,
-): Promise<string | null> => repo().media.createSignedUrl(path, expiresInSeconds);
+): Promise<string | null> => (await repo()).media.createSignedUrl(path, expiresInSeconds);
 
-export const adminRemoveStorage = (paths: string[]): Promise<void> =>
-  repo().media.removeStorage(paths);
+export const adminRemoveStorage = async (paths: string[]): Promise<void> =>
+  (await repo()).media.removeStorage(paths);
 
-export const adminListMediaUsage = (): Promise<{
+export const adminListMediaUsage = async (): Promise<{
   productImages: string[];
   categoryImages: string[];
-}> => repo().catalog.listMediaUsage();
+}> => (await repo()).catalog.listMediaUsage();

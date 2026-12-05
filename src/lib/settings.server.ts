@@ -15,7 +15,7 @@ export const getPublicSettings = cache(
   async (): Promise<Partial<PublicStoreSettings> | null> => {
     try {
       const [rpc, brand] = await Promise.all([
-        getRepositories().settings.publicStoreSettings(),
+        (await getRepositories()).settings.publicStoreSettings(),
         getBrandSettings(),
       ]);
       if (!rpc && !brand) return null;

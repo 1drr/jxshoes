@@ -17,9 +17,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "ai": {
-    "binding": "AI"
-  },
   "env": {
     "staging": {
       "name": "jxshoes-staging",
@@ -28,6 +25,9 @@
       "vars": {
         "NEXT_PUBLIC_SITE_URL": "https://jxshoes-staging.standby-app.workers.dev",
         "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      },
+      "ai": {
+        "binding": "AI"
       },
       "d1_databases": [
         {
@@ -69,6 +69,9 @@
       "workers_dev": true,
       "vars": {
         "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+      },
+      "ai": {
+        "binding": "AI"
       },
       "d1_databases": [
         {

@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     const senderId = process.env["SMS_SENDER_ID"] ?? "";
     if (!apiKey) return NextResponse.json({ sent: false, reason: "SMS not set up yet" });
 
-    const order = await getRepositories().orders.getOrder(parsed.data.orderId);
+    const order = await (await getRepositories()).orders.getOrder(parsed.data.orderId);
 
     if (!order) return NextResponse.json({ sent: false, reason: "Order not found" });
     if (order.confirmation_sms_sent_at) return NextResponse.json({ sent: false, reason: "Already sent" });
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false, reason: `SMS provider error ${res.status}` });
     }
 
-    await getRepositories().orders.updateOrder(order.id, {
+    await (await getRepositories()).orders.updateOrder(order.id, {
       confirmation_sms_sent_at: new Date().toISOString(),
     } as never);
 
