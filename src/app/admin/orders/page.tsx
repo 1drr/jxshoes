@@ -8,7 +8,13 @@ import { Printer, ExternalLink, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminListOrderEvents,
+  adminListOrderItems,
+  adminListOrders,
+  adminUpdateOrder,
+} from "@/lib/admin-data";
+import { getSession } from "@/lib/auth";
 import { ORDER_STATUSES, eventLabel, statusClass } from "@/lib/admin";
 import { taka } from "@/lib/store";
 import { OrderInvoiceModal, type InvoiceOrder } from "@/components/admin/OrderInvoiceModal";
@@ -37,14 +43,7 @@ function OrdersContent() {
 
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListOrders(),
   });
 
   const { data: items = [] } = useQuery({
@@ -52,9 +51,7 @@ function OrdersContent() {
     enabled: !!id,
     queryFn: async () => {
       if (!id) return [];
-      const { data, error } = await supabase.from("order_items").select("*").eq("order_id", id);
-      if (error) throw error;
-      return data;
+      return adminListOrderItems(id);
     },
   });
 
@@ -63,23 +60,16 @@ function OrdersContent() {
     enabled: !!id,
     queryFn: async () => {
       if (!id) return [];
-      const { data, error } = await supabase
-        .from("order_events")
-        .select("*")
-        .eq("order_id", id)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
+      return adminListOrderEvents(id);
     },
   });
 
   const update = useMutation({
     mutationFn: async ({ oid, status }: { oid: string; status: string }) => {
-      const { error } = await supabase.from("orders").update({ status }).eq("id", oid);
-      if (error) throw error;
+      await adminUpdateOrder(oid, { status });
       if (status === "confirmed") {
-        const { data: sessionData } = await supabase.auth.getSession();
-        const token = sessionData?.session?.access_token;
+        const session = await getSession();
+        const token = session?.accessToken;
         const res = await fetch("/api/sms", {
           method: "POST",
           headers: {
@@ -103,8 +93,7 @@ function OrdersContent() {
 
   const setPayment = useMutation({
     mutationFn: async ({ oid, payment_status }: { oid: string; payment_status: string }) => {
-      const { error } = await supabase.from("orders").update({ payment_status }).eq("id", oid);
-      if (error) throw error;
+      await adminUpdateOrder(oid, { payment_status });
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-orders"] });
@@ -125,8 +114,7 @@ function OrdersContent() {
     if (e) e.stopPropagation();
     let orderItems = items;
     if (orderObj.id !== id) {
-      const { data } = await supabase.from("order_items").select("*").eq("order_id", orderObj.id);
-      orderItems = data || [];
+      orderItems = await adminListOrderItems(orderObj.id).catch(() => []);
     }
     setInvoiceOrder({
       ...orderObj,

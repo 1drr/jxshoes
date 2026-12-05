@@ -6,7 +6,7 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { trackOrder } from "@/lib/orders";
 
 type Result = { order_number: number; status: string; placed_at: string };
 const steps = ["pending", "confirmed", "shipped", "delivered"];
@@ -30,11 +30,12 @@ export default function TrackOrderPage() {
     if (!verified) return;
     const timer = setInterval(async () => {
       if (document.visibilityState !== "visible") return;
-      const { data } = await supabase.rpc("track_order", {
-        _order_number: verified.number,
-        _phone: verified.phone,
-      });
-      if (data?.[0]) setResult(data[0]);
+      try {
+        const row = await trackOrder(verified.number, verified.phone);
+        if (row) setResult(row);
+      } catch {
+        // transient failure — next tick retries
+      }
     }, 30000);
     return () => clearInterval(timer);
   }, [verified]);
@@ -51,19 +52,14 @@ export default function TrackOrderPage() {
         setError("Enter a valid order number.");
         return;
       }
-      const { data, error: lookupError } = await supabase.rpc("track_order", {
-        _order_number: orderNumber,
-        _phone: phone.trim(),
+      const row = await trackOrder(orderNumber, phone.trim()).catch(() => {
+        throw new Error("tracking-unavailable");
       });
-      if (lookupError) {
-        setError("Order tracking is unavailable right now. Please try again.");
-        return;
-      }
-      if (!data?.[0]) {
+      if (!row) {
         setError("No matching order found. Check your order number and the phone number used at checkout.");
         return;
       }
-      setResult(data[0]);
+      setResult(row);
       setVerified({ number: orderNumber, phone: phone.trim() });
     } catch {
       setError("Unable to check your order. Please try again.");

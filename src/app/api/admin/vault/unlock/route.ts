@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireAdminRoute } from "@/lib/auth";
 import { getD1 } from "@/lib/d1";
 import {
   VaultConfigError,
@@ -14,25 +14,7 @@ type Guard = { ok: true } | { ok: false; status: number; error: string };
  * Mirrors /api/admin/brand-settings — degrades to a clean 503 when the server
  * lacks SUPABASE_SERVICE_ROLE_KEY (e.g. local dev) instead of throwing.
  */
-async function requireAdmin(req: Request): Promise<Guard> {
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return { ok: false, status: 401, error: "Sign in required." };
-  try {
-    const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(token);
-    if (userErr || !userData?.user) {
-      return { ok: false, status: 401, error: "Invalid or expired session." };
-    }
-    const { data: role } = await supabaseAdmin.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
-    if (!role) return { ok: false, status: 403, error: "Admin access required." };
-    return { ok: true };
-  } catch (e) {
-    console.error("[vault:unlock] admin guard failed:", e);
-    return { ok: false, status: 503, error: "Admin verification unavailable on this server." };
-  }
-}
+const requireAdmin = requireAdminRoute;
 
 function unavailable(message: string) {
   return NextResponse.json({ error: message }, { status: 503 });

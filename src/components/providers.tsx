@@ -5,7 +5,8 @@ import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/lib/cart";
 import { Toaster } from "@/components/ui/sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { onAuthStateChange } from "@/lib/auth";
+import { getRepositories } from "@/server/repositories";
 import { initMetaPixel, pageView } from "@/lib/meta-pixel";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -23,18 +24,19 @@ export function Providers({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    const unsubscribe = onAuthStateChange((session) => {
+      if (session !== null) queryClient.invalidateQueries();
     });
-    return () => data.subscription.unsubscribe();
+    return unsubscribe;
   }, [queryClient]);
 
   useEffect(() => {
-    supabase.rpc("public_store_settings").then(({ data: rows }) => {
-      const data = rows?.[0];
-      if (data?.meta_pixel_id) void initMetaPixel(data.meta_pixel_id);
-    });
+    getRepositories()
+      .settings.publicStoreSettings()
+      .then((data) => {
+        if (data?.meta_pixel_id) void initMetaPixel(data.meta_pixel_id);
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {

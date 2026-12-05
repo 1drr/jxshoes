@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Printer, Truck, CheckCircle2, MapPin } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { adminListAllOrderItems, adminListOrders, adminUpdateOrder } from "@/lib/admin-data";
 import { taka } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { OrderInvoiceModal, type InvoiceOrder } from "@/components/admin/OrderInvoiceModal";
@@ -16,31 +16,17 @@ export default function AdminDispatchPage() {
 
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListOrders(),
   });
 
   const { data: items = [] } = useQuery({
     queryKey: ["dispatch-items"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("order_items")
-        .select("id, order_id, product_name, size, color, quantity, unit_price");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListAllOrderItems(),
   });
 
   const set = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-      if (error) throw error;
+      await adminUpdateOrder(id, { status });
     },
     onSuccess: (_, v) => {
       qc.invalidateQueries({ queryKey: ["admin-orders"] });

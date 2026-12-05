@@ -22,7 +22,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminDeleteCategory,
+  adminInsertCategory,
+  adminListProductIdCategories,
+  adminUpdateCategory,
+} from "@/lib/admin-data";
 import { uploadProductImage } from "@/lib/admin";
 import { categoriesQuery, slugify, type Category } from "@/lib/store";
 import { parseSizeChart, serializeSizeChart, type SizeChartRow } from "@/lib/catalog";
@@ -35,10 +40,7 @@ export default function AdminCategoriesPage() {
   const { data: cats = [] } = useQuery(categoriesQuery);
   const { data: products = [] } = useQuery({
     queryKey: ["admin-products-for-categories"],
-    queryFn: async () => {
-      const { data } = await supabase.from("products").select("id, category_id");
-      return data || [];
-    },
+    queryFn: () => adminListProductIdCategories(),
   });
 
   const [newName, setNewName] = useState("");
@@ -66,18 +68,20 @@ export default function AdminCategoriesPage() {
     }
 
     setIsSubmitting(true);
-    const { error } = await supabase.from("categories").insert({
-      name: newName.trim(),
-      slug: slugify(newName),
-      image_url: newImage || null,
-      sort_order: cats.length + 1,
-    });
-
-    setIsSubmitting(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminInsertCategory({
+        name: newName.trim(),
+        slug: slugify(newName),
+        image_url: newImage || null,
+        sort_order: cats.length + 1,
+      });
+    } catch (e) {
+      setIsSubmitting(false);
+      toast.error((e as Error).message);
       return;
     }
+
+    setIsSubmitting(false);
 
     toast.success(`Category "${newName}" created successfully!`);
     setNewName("");
@@ -92,17 +96,14 @@ export default function AdminCategoriesPage() {
     // NOTE: never regenerate the slug on edit — the slug is the public URL
     // (/shop?category=<slug>) and is referenced by the header nav, sitemap and
     // bookmarks. Renaming a category must keep its URLs stable.
-    const { error } = await supabase
-      .from("categories")
-      .update({
+    try {
+      await adminUpdateCategory(editingCategory.id, {
         name: editingCategory.name.trim(),
         image_url: editingCategory.image_url,
         size_chart: serializeSizeChart(editingChart),
-      })
-      .eq("id", editingCategory.id);
-
-    if (error) {
-      toast.error(error.message);
+      });
+    } catch (e) {
+      toast.error((e as Error).message);
       return;
     }
 
@@ -116,8 +117,7 @@ export default function AdminCategoriesPage() {
     if (files.length === 0) return;
     try {
       const url = await uploadProductImage(files[0], "categories");
-      const { error } = await supabase.from("categories").update({ image_url: url }).eq("id", catId);
-      if (error) throw error;
+      await adminUpdateCategory(catId, { image_url: url });
       toast.success("Category cover updated!");
       refresh();
     } catch (e) {
@@ -135,8 +135,8 @@ export default function AdminCategoriesPage() {
     const currentOrder = currentCat.sort_order;
     const swapOrder = swapCat.sort_order;
 
-    await supabase.from("categories").update({ sort_order: swapOrder }).eq("id", currentCat.id);
-    await supabase.from("categories").update({ sort_order: currentOrder }).eq("id", swapCat.id);
+    await adminUpdateCategory(currentCat.id, { sort_order: swapOrder });
+    await adminUpdateCategory(swapCat.id, { sort_order: currentOrder });
 
     refresh();
   };
@@ -153,9 +153,10 @@ export default function AdminCategoriesPage() {
       return;
     }
 
-    const { error } = await supabase.from("categories").delete().eq("id", cat.id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteCategory(cat.id);
+    } catch (e) {
+      toast.error((e as Error).message);
       return;
     }
 
@@ -528,10 +529,7 @@ export default function AdminCategoriesPage() {
           if (activeTargetCategoryId === "NEW") {
             setNewImage(selectedUrl);
           } else if (activeTargetCategoryId) {
-            await supabase
-              .from("categories")
-              .update({ image_url: selectedUrl })
-              .eq("id", activeTargetCategoryId);
+            await adminUpdateCategory(activeTargetCategoryId, { image_url: selectedUrl });
             toast.success("Category image updated from gallery!");
             refresh();
           }

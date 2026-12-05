@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { getSession } from "@/lib/auth";
 
 type TeamMember = {
   id: string;
@@ -27,8 +27,8 @@ const ROLE_LABEL: Record<TeamMember["role"], string> = {
 
 /** Authenticated fetch helper — attaches the current session's Bearer token. */
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
+  const session = await getSession();
+  const token = session?.accessToken;
   const res = await fetch(path, {
     ...init,
     headers: {

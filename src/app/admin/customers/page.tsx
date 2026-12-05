@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { supabase } from "@/integrations/supabase/client";
+import { adminListOrders } from "@/lib/admin-data";
 import { taka } from "@/lib/store";
 
 interface CustomerAgg {
@@ -38,14 +38,7 @@ export default function AdminCustomersPage() {
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["admin-customer-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListOrders(),
   });
 
   const customers = useMemo(() => {

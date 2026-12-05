@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireAdminRoute } from "@/lib/auth";
+import { getRepositories } from "@/server/repositories";
 import {
   uploadImage,
   uploadVideo,
@@ -19,24 +20,7 @@ type Guard =
   | { ok: false; status: number; error: string };
 
 /** Verifies the caller holds a valid Supabase session with the admin role. */
-async function requireAdmin(req: Request): Promise<Guard> {
-  if (!isCloudinaryConfigured()) {
-    return { ok: false, status: 503, error: "CLOUDINARY_URL is not configured on the server." };
-  }
-  const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-  if (!token) return { ok: false, status: 401, error: "Sign in required." };
-
-  const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(token);
-  if (userErr || !userData?.user) {
-    return { ok: false, status: 401, error: "Invalid or expired session." };
-  }
-  const { data: role } = await supabaseAdmin.rpc("has_role", {
-    _user_id: userData.user.id,
-    _role: "admin",
-  });
-  if (!role) return { ok: false, status: 403, error: "Admin access required." };
-  return { ok: true };
-}
+const requireAdmin = requireAdminRoute;
 
 /** GET — list Cloudinary library with catalog usage counts. */
 export async function GET(req: Request) {
@@ -44,15 +28,14 @@ export async function GET(req: Request) {
   if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
   try {
-    const [assets, prods, cats] = await Promise.all([
+    const [assets, usageInfo] = await Promise.all([
       listImages(200),
-      supabaseAdmin.from("products").select("images"),
-      supabaseAdmin.from("categories").select("image_url"),
+      getRepositories().catalog.listMediaUsage(),
     ]);
 
     const usedUrls: string[] = [];
-    prods.data?.forEach((p: any) => p.images?.forEach((u: string) => u && usedUrls.push(u)));
-    cats.data?.forEach((c: any) => c.image_url && usedUrls.push(c.image_url));
+    usageInfo.productImages.forEach((u) => u && usedUrls.push(u));
+    usageInfo.categoryImages.forEach((u) => u && usedUrls.push(u));
 
     const out = assets.map((a) => ({
       name: a.publicId,

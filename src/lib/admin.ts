@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { getSession } from "@/lib/auth";
 
 export const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
@@ -38,8 +38,8 @@ export async function uploadProductImage(
   file: File,
   folder: "products" | "categories" | "media" = "media"
 ) {
-  const { data: session } = await supabase.auth.getSession();
-  const token = session.session?.access_token;
+  const session = await getSession();
+  const token = session?.accessToken;
   if (!token) throw new Error("Sign in required to upload media.");
 
   const fd = new FormData();

@@ -14,7 +14,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { adminListMediaUsage } from "@/lib/admin-data";
 import { uploadProductImage } from "@/lib/admin";
 import { PhotoEditorModal } from "@/components/admin/PhotoEditorModal";
 import { DragDropUpload } from "@/components/admin/DragDropUpload";
@@ -42,16 +42,11 @@ export function MediaGalleryModal({
   const { data: dbImages = [], refetch } = useQuery({
     queryKey: ["admin-media-images"],
     queryFn: async () => {
-      const { data: prods } = await supabase.from("products").select("images");
-      const { data: cats } = await supabase.from("categories").select("image_url");
+      const { productImages, categoryImages } = await adminListMediaUsage();
 
       const allUrls = new Set<string>();
-      prods?.forEach((p) => {
-        p.images?.forEach((url: string) => url && allUrls.add(url));
-      });
-      cats?.forEach((c) => {
-        if (c.image_url) allUrls.add(c.image_url);
-      });
+      productImages.forEach((url: string) => url && allUrls.add(url));
+      categoryImages.forEach((url: string) => url && allUrls.add(url));
 
       // Default stock image assets in public/images
       const localStock = [

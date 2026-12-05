@@ -20,17 +20,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false, error: "Invalid payload" }, { status: 400 });
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: order } = await supabaseAdmin
-      .from("orders")
-      .select(
-        "id, order_number, customer_name, customer_email, phone, address, area, subtotal, delivery_charge, total, created_at"
-      )
-      .eq("order_number", parsed.data.orderNumber)
-      .maybeSingle();
-
-    const digits = (s: string) => s.replace(/\D/g, "").slice(-11);
-    if (!order || !order.customer_email || digits(order.phone) !== digits(parsed.data.phone)) {
+    const { getRepositories } = await import("@/server/repositories");
+    const order = await getRepositories().orders.getOrderForEmail(
+      parsed.data.orderNumber,
+      parsed.data.phone,
+    );
+    if (!order) {
       return NextResponse.json({ sent: false });
     }
 
@@ -38,10 +33,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false });
     }
 
-    const { data: items } = await supabaseAdmin
-      .from("order_items")
-      .select("product_name, size, quantity, unit_price")
-      .eq("order_id", order.id);
+    const items = order.items;
 
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const r = await sendTemplateEmail("order-placed", order.customer_email, {
@@ -49,7 +41,7 @@ export async function POST(req: Request) {
       templateData: {
         name: order.customer_name,
         orderNumber: order.order_number,
-        items: (items ?? []).map((i) => ({
+        items: items.map((i) => ({
           name: i.product_name,
           size: i.size,
           quantity: i.quantity,

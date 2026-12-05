@@ -32,7 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { adminDeleteReview, adminListReviews, adminUpdateReview } from "@/lib/admin-data";
 
 type ReviewRow = {
   id: string;
@@ -99,24 +99,14 @@ export default function AdminReviewsPage() {
     error,
   } = useQuery({
     queryKey: ["admin-reviews"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("reviews")
-        .select(
-          "id, product_id, rating, title, body, author_name, location, verified, approved, created_at, products(name, slug)"
-        )
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as unknown as ReviewRow[];
-    },
+    queryFn: async () => adminListReviews(),
   });
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-reviews"] });
 
   const toggle = useMutation({
     mutationFn: async (r: ReviewRow) => {
-      const { error } = await supabase.from("reviews").update({ approved: !r.approved }).eq("id", r.id);
-      if (error) throw error;
+      await adminUpdateReview(r.id, { approved: !r.approved });
     },
     onSuccess: (_v, r) => {
       refresh();
@@ -127,8 +117,7 @@ export default function AdminReviewsPage() {
 
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("reviews").delete().eq("id", id);
-      if (error) throw error;
+      await adminDeleteReview(id);
     },
     onSuccess: () => {
       refresh();
@@ -140,18 +129,14 @@ export default function AdminReviewsPage() {
 
   const save = useMutation({
     mutationFn: async (d: Draft) => {
-      const { error } = await supabase
-        .from("reviews")
-        .update({
-          rating: d.rating,
-          title: d.title.trim(),
-          body: d.body.trim(),
-          author_name: d.author_name.trim(),
-          location: d.location.trim(),
-          verified: d.verified,
-        })
-        .eq("id", d.id);
-      if (error) throw error;
+      await adminUpdateReview(d.id, {
+        rating: d.rating,
+        title: d.title.trim(),
+        body: d.body.trim(),
+        author_name: d.author_name.trim(),
+        location: d.location.trim(),
+        verified: d.verified,
+      });
     },
     onSuccess: () => {
       refresh();

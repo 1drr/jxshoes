@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/lib/cart";
+import { checkCoupon, placeOrder, type CouponCheckResult } from "@/lib/orders";
 import { publicSettingsQuery as settingsQuery, taka } from "@/lib/store";
 import { trackPixel } from "@/lib/meta-pixel";
 import { customerEmailSchema } from "@/lib/checkout-validation";
@@ -69,13 +69,15 @@ export default function CheckoutPage() {
       return;
     }
     setCouponBusy(true);
-    const { data, error } = await supabase.rpc("check_coupon", { _code: code, _subtotal: subtotal });
-    setCouponBusy(false);
-    if (error || !data?.length) {
+    let res: CouponCheckResult;
+    try {
+      res = await checkCoupon(code, subtotal);
+    } catch {
+      setCouponBusy(false);
       toast.error("কুপন যাচাই করা যায়নি — আবার চেষ্টা করুন");
       return;
     }
-    const res = data[0];
+    setCouponBusy(false);
     if (!res.valid) {
       setAppliedCoupon(null);
       toast.error(REASON_COPY[res.reason] ?? "কুপনটি প্রযোজ্য নয়");
@@ -100,22 +102,26 @@ export default function CheckoutPage() {
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase.rpc("place_order_with_email", {
-      _name: parsed.data.name,
-      _email: parsed.data.email,
-      _phone: parsed.data.phone,
-      _address: parsed.data.address,
-      _area: parsed.data.area,
-      _inside_dhaka: insideDhaka,
-      _note: parsed.data.note ?? "",
-      _items: items.map((i) => ({ product_id: i.product_id, size: i.size, color: i.color, quantity: i.quantity })),
-      _coupon_code: appliedCoupon?.code ?? "",
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message.includes("Not enough stock") ? "Not enough stock. Please update your cart." : "Could not place order. Please try again.");
+    let data: number;
+    try {
+      data = await placeOrder({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        address: parsed.data.address,
+        area: parsed.data.area,
+        insideDhaka,
+        note: parsed.data.note ?? "",
+        couponCode: appliedCoupon?.code ?? "",
+        items: items.map((i) => ({ product_id: i.product_id, size: i.size, color: i.color, quantity: i.quantity })),
+      });
+    } catch (err) {
+      setBusy(false);
+      const message = err instanceof Error ? err.message : "";
+      toast.error(message.includes("Not enough stock") ? "Not enough stock. Please update your cart." : "Could not place order. Please try again.");
       return;
     }
+    setBusy(false);
 
     trackPixel(
       "Purchase",

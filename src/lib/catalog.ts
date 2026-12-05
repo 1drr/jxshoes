@@ -1,7 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Category, Product } from "./store";
-import type { Json } from "@/integrations/supabase/types";
+import { getRepositories } from "@/server/repositories";
+import type { Category, Product, Review, ReviewWithProduct } from "@/server/repositories/types";
+/** JSON value tree (kept local so the facade is provider-agnostic). */
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
+export type { Review, ReviewWithProduct };
 
 // JxShoes v2 — Phase 2.4: catalog query layer.
 // A product's full category membership = products.category_id (primary)
@@ -13,11 +16,7 @@ export type ProductCategoryPair = { product_id: string; category_id: string };
 
 export const productCategoriesQuery = queryOptions({
   queryKey: ["product-categories"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("product_categories").select("product_id, category_id");
-    if (error) throw error;
-    return data as ProductCategoryPair[];
-  },
+  queryFn: () => getRepositories().catalog.listCategoryPairs(),
 });
 
 /** Union membership: does this product belong to the category (primary or junction)? */
@@ -103,32 +102,10 @@ export function parseSizeChart(v: Json | null | undefined): SizeChartRow[] | nul
 
 // ── Reviews ────────────────────────────────────────────────────────────────
 
-export type Review = {
-  id: string;
-  product_id: string;
-  rating: number;
-  title: string;
-  body: string;
-  author_name: string;
-  location: string;
-  verified: boolean;
-  created_at: string;
-};
-
-export type ReviewWithProduct = Review & { products: { name: string; slug: string } | null };
-
 export const productReviewsQuery = (productId: string) =>
   queryOptions({
     queryKey: ["reviews", productId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("reviews")
-        .select("*")
-        .eq("product_id", productId)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Review[];
-    },
+    queryFn: () => getRepositories().reviews.productReviews(productId),
   });
 
 export const reviewStats = (reviews: Review[]) => {
@@ -147,24 +124,12 @@ export const reviewDistribution = (reviews: Review[]) => {
 export const latestReviewsQuery = queryOptions({
   queryKey: ["reviews-latest"],
   staleTime: 60_000,
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("id, product_id, rating, title, body, author_name, location, verified, created_at, products(name, slug)")
-      .order("created_at", { ascending: false })
-      .limit(10);
-    if (error) throw error;
-    return data as unknown as ReviewWithProduct[];
-  },
+  queryFn: () => getRepositories().reviews.latestReviews(10),
 });
 
 /** Honest aggregate for the homepage — real count/avg from the reviews table. */
 export const publicReviewStatsQuery = queryOptions({
   queryKey: ["review-stats"],
   staleTime: 60_000,
-  queryFn: async () => {
-    const { data, error } = await supabase.rpc("public_review_stats");
-    if (error) throw error;
-    return data?.[0] ?? null;
-  },
+  queryFn: () => getRepositories().reviews.reviewStats(),
 });

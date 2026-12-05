@@ -24,7 +24,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { adminUpdateSettings } from "@/lib/admin-data";
+import { getSession } from "@/lib/auth";
 import { settingsQuery } from "@/lib/store";
 import { uploadProductImage } from "@/lib/admin";
 import { DragDropUpload } from "@/components/admin/DragDropUpload";
@@ -107,8 +108,8 @@ export default function AdminSettingsPage() {
   useEffect(() => {
     (async () => {
       try {
-        const { data: session } = await supabase.auth.getSession();
-        const token = session.session?.access_token;
+        const session = await getSession();
+        const token = session?.accessToken;
         if (!token) return;
         const res = await fetch("/api/admin/brand-settings", {
           headers: { Authorization: `Bearer ${token}` },
@@ -164,19 +165,18 @@ export default function AdminSettingsPage() {
       gsc_verification: brand.gsc_verification.trim(),
     };
 
-    const { data: session } = await supabase.auth.getSession();
-    const token = session.session?.access_token;
+    const session = await getSession();
+    const token = session?.accessToken;
 
     const [legacyRes, brandRes] = await Promise.all([
-      supabase
-        .from("settings")
-        .update({
-          delivery_inside_dhaka: Number(inside),
-          delivery_outside_dhaka: Number(outside),
-          bkash_number: bkash.trim(),
-          meta_pixel_id: pixel.replace(/\D/g, ""),
-        })
-        .eq("id", 1),
+      adminUpdateSettings({
+        delivery_inside_dhaka: Number(inside),
+        delivery_outside_dhaka: Number(outside),
+        bkash_number: bkash.trim(),
+        meta_pixel_id: pixel.replace(/\D/g, ""),
+      })
+        .then(() => ({ error: null as string | null }))
+        .catch((e: Error) => ({ error: e.message })),
       token && brandLoaded
         ? fetch("/api/admin/brand-settings", {
             method: "PUT",
@@ -190,7 +190,7 @@ export default function AdminSettingsPage() {
 
     setSaving(false);
 
-    const legacyError = legacyRes.error?.message;
+    const legacyError = legacyRes.error;
     const brandError =
       token && brandLoaded
         ? brandRes.ok

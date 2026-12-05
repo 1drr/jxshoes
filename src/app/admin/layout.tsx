@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { supabase } from "@/integrations/supabase/client";
+import { getSession, hasRole, signOut } from "@/lib/auth";
 import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 interface NavGroup {
@@ -92,41 +92,34 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     async function checkAuth() {
-      const { data } = await supabase.auth.getUser();
-      // Local demo preview: in dev, no signed-in user renders the panel with a placeholder identity.
-      if (!data.user && process.env.NODE_ENV === "development") {
+      const session = await getSession();
+      // Local dev preview: with no signed-in user the panel renders with a
+      // placeholder identity so surfaces stay previewable without a backend.
+      if (!session && process.env.NODE_ENV === "development") {
         setUserEmail("demo@jxshoes.dev");
         setRole("admin");
         setLoading(false);
         return;
       }
-      if (!data.user) {
+      if (!session) {
         router.push("/auth");
         return;
       }
-      setUserEmail(data.user.email ?? "");
-      const { data: adminCheck } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
-      });
-      if (adminCheck) {
+      setUserEmail(session.email ?? "");
+      if (await hasRole(session.userId, "admin")) {
         setRole("admin");
       } else {
-        const { data: modCheck } = await supabase.rpc("has_role", {
-          _user_id: data.user.id,
-          _role: "moderator",
-        });
-        setRole(modCheck ? "moderator" : null);
+        setRole((await hasRole(session.userId, "moderator")) ? "moderator" : null);
       }
       setLoading(false);
     }
     checkAuth();
   }, [router]);
 
-  const signOut = async () => {
+  const signOutAndRedirect = async () => {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await signOut();
     router.push("/auth");
   };
 
@@ -143,7 +136,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center bg-muted">
         <h1 className="text-3xl font-bold uppercase">Restricted Access</h1>
         <p className="text-muted-foreground">{userEmail} is not an authorized administrator.</p>
-        <Button onClick={signOut}>Sign Out</Button>
+        <Button onClick={signOutAndRedirect}>Sign Out</Button>
       </div>
     );
   }
@@ -215,7 +208,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </span>
         </div>
 
-        <button onClick={signOut} className="p-1 hover:opacity-80" aria-label="Sign out">
+        <button onClick={signOutAndRedirect} className="p-1 hover:opacity-80" aria-label="Sign out">
           <LogOut className="size-5" />
         </button>
       </div>
@@ -242,7 +235,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <Store className="size-4" /> View Storefront
             </Link>
             <button
-              onClick={signOut}
+              onClick={signOutAndRedirect}
               className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold text-destructive-foreground hover:bg-sidebar-accent"
             >
               <LogOut className="size-4" /> Sign Out
@@ -290,7 +283,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <Store className="size-4" /> View Storefront
           </Link>
           <button
-            onClick={signOut}
+            onClick={signOutAndRedirect}
             className="flex w-full items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold hover:bg-sidebar-accent transition text-destructive-foreground"
           >
             <LogOut className="size-4" /> Sign Out

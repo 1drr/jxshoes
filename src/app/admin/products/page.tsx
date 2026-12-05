@@ -29,7 +29,14 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminDeleteProduct,
+  adminInsertProduct,
+  adminListProductCategoryIds,
+  adminListProducts,
+  adminSetProductCategories,
+  adminUpdateProduct,
+} from "@/lib/admin-data";
 import { uploadProductImage } from "@/lib/admin";
 import { categoriesQuery, slugify, taka, type Product } from "@/lib/store";
 import { parseSizeChart, productCategoriesQuery, serializeSizeChart, type SizeChartRow } from "@/lib/catalog";
@@ -106,11 +113,7 @@ export default function AdminProductsPage() {
   const { data: products = [] } = useQuery({
     queryKey: ["admin-products"],
     refetchInterval: 15000,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListProducts(),
   });
 
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -152,15 +155,14 @@ export default function AdminProductsPage() {
   const saveQuickChart = async () => {
     if (!chartTarget) return;
     setSavingChart(true);
-    const { error } = await supabase
-      .from("products")
-      .update({ size_chart: serializeSizeChart(chartRows) })
-      .eq("id", chartTarget.id);
-    setSavingChart(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminUpdateProduct(chartTarget.id, { size_chart: serializeSizeChart(chartRows) });
+    } catch (e) {
+      setSavingChart(false);
+      toast.error((e as Error).message);
       return;
     }
+    setSavingChart(false);
     toast.success(`Size chart saved for "${chartTarget.name}".`);
     setChartTarget(null);
     setChartRows(null);
@@ -218,22 +220,24 @@ export default function AdminProductsPage() {
     };
     let pid: string;
     if (draft.id) {
-      const { error } = await supabase.from("products").update(row).eq("id", draft.id);
-      if (error) {
+      try {
+        await adminUpdateProduct(draft.id, row);
+      } catch (e) {
         setBusy(false);
-        toast.error(error.message);
+        toast.error((e as Error).message);
         return;
       }
       pid = draft.id;
     } else {
-      const { data: inserted, error } = await supabase
-        .from("products")
-        .insert({ ...row, slug: `${slugify(row.name)}-${Math.random().toString(36).slice(2, 6)}` })
-        .select("id")
-        .single();
-      if (error || !inserted) {
+      let inserted: { id: string };
+      try {
+        inserted = await adminInsertProduct({
+          ...row,
+          slug: `${slugify(row.name)}-${Math.random().toString(36).slice(2, 6)}`,
+        });
+      } catch (e) {
         setBusy(false);
-        toast.error(error?.message ?? "Insert failed");
+        toast.error((e as Error).message);
         return;
       }
       pid = inserted.id;
@@ -241,39 +245,15 @@ export default function AdminProductsPage() {
 
     // Sync additional-category junction rows (primary stays on products.category_id).
     const wanted = [...new Set(draft.extra_category_ids.filter((id) => id && id !== draft.category_id))];
-    const { data: current, error: errCur } = await supabase
-      .from("product_categories")
-      .select("category_id")
-      .eq("product_id", pid);
-    if (errCur) {
+    try {
+      const cur = await adminListProductCategoryIds(pid);
+      const toAdd = wanted.filter((id) => !cur.includes(id));
+      const toDel = cur.filter((id) => !wanted.includes(id));
+      await adminSetProductCategories(pid, toAdd, toDel);
+    } catch (e) {
       setBusy(false);
-      toast.error(errCur.message);
+      toast.error((e as Error).message);
       return;
-    }
-    const cur = (current ?? []).map((r) => r.category_id);
-    const toAdd = wanted.filter((id) => !cur.includes(id));
-    const toDel = cur.filter((id) => !wanted.includes(id));
-    if (toAdd.length) {
-      const { error } = await supabase
-        .from("product_categories")
-        .insert(toAdd.map((category_id) => ({ product_id: pid, category_id })));
-      if (error) {
-        setBusy(false);
-        toast.error(error.message);
-        return;
-      }
-    }
-    if (toDel.length) {
-      const { error } = await supabase
-        .from("product_categories")
-        .delete()
-        .eq("product_id", pid)
-        .in("category_id", toDel);
-      if (error) {
-        setBusy(false);
-        toast.error(error.message);
-        return;
-      }
     }
     setBusy(false);
     toast.success("Saved");
@@ -283,9 +263,10 @@ export default function AdminProductsPage() {
 
   const del = async (p: Product) => {
     if (!confirm(`Delete ${p.name}?`)) return;
-    const { error } = await supabase.from("products").delete().eq("id", p.id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteProduct(p.id);
+    } catch (e) {
+      toast.error((e as Error).message);
       return;
     }
     refresh();

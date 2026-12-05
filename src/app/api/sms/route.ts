@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
+import { bearerToken, getUserFromToken, hasRole } from "@/lib/auth";
+import { getRepositories } from "@/server/repositories";
 
 const schema = z.object({
   orderId: z.string().uuid(),
@@ -16,29 +17,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false, reason: "Invalid payload" }, { status: 400 });
     }
 
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader || !authHeader.toLowerCase().startsWith("bearer ")) {
+    const token = bearerToken(req);
+    if (!token) {
       return NextResponse.json({ sent: false, reason: "Unauthorized: Missing Bearer Token" }, { status: 401 });
     }
 
-    const token = authHeader.replace(/^Bearer\s+/i, "");
-    const { data: userData, error: authError } = await supabaseAdmin.auth.getUser(token);
-
-    if (authError || !userData?.user) {
+    const user = await getUserFromToken(token);
+    if (!user) {
       return NextResponse.json({ sent: false, reason: "Unauthorized: Invalid Session Token" }, { status: 401 });
     }
 
-    const { data: isAdmin } = await supabaseAdmin.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
+    const isAdmin = await hasRole(user.userId, "admin");
     let isModerator = false;
     if (!isAdmin) {
-      const { data: modCheck } = await supabaseAdmin.rpc("has_role", {
-        _user_id: userData.user.id,
-        _role: "moderator",
-      });
-      isModerator = !!modCheck;
+      isModerator = await hasRole(user.userId, "moderator");
     }
 
     if (!isAdmin && !isModerator) {
@@ -49,11 +41,7 @@ export async function POST(req: Request) {
     const senderId = process.env["SMS_SENDER_ID"] ?? "";
     if (!apiKey) return NextResponse.json({ sent: false, reason: "SMS not set up yet" });
 
-    const { data: order } = await supabaseAdmin
-      .from("orders")
-      .select("id, order_number, customer_name, phone, total, delivery_charge, confirmation_sms_sent_at")
-      .eq("id", parsed.data.orderId)
-      .single();
+    const order = await getRepositories().orders.getOrder(parsed.data.orderId);
 
     if (!order) return NextResponse.json({ sent: false, reason: "Order not found" });
     if (order.confirmation_sms_sent_at) return NextResponse.json({ sent: false, reason: "Already sent" });
@@ -72,10 +60,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false, reason: `SMS provider error ${res.status}` });
     }
 
-    await supabaseAdmin
-      .from("orders")
-      .update({ confirmation_sms_sent_at: new Date().toISOString() })
-      .eq("id", order.id);
+    await getRepositories().orders.updateOrder(order.id, {
+      confirmation_sms_sent_at: new Date().toISOString(),
+    } as never);
 
     return NextResponse.json({ sent: true, reason: null });
   } catch (error) {

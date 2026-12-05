@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { adminDeleteCoupon, adminListCoupons, adminUpsertCoupon } from "@/lib/admin-data";
 import { taka } from "@/lib/store";
 
 type Coupon = {
@@ -53,11 +53,7 @@ export default function AdminCouponsPage() {
   const qc = useQueryClient();
   const { data: coupons = [], isLoading } = useQuery({
     queryKey: ["admin-coupons"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("coupons").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Coupon[];
-    },
+    queryFn: async () => (await adminListCoupons()) as Coupon[],
   });
 
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -109,12 +105,15 @@ export default function AdminCouponsPage() {
       expires_at: draft.expires_at ? new Date(`${draft.expires_at}T23:59:59+06:00`).toISOString() : null,
       active: draft.active,
     };
-    const { error } = draft.id
-      ? await supabase.from("coupons").update(row).eq("id", draft.id)
-      : await supabase.from("coupons").insert(row);
+    let upsertError: (Error & { code?: string }) | null = null;
+    try {
+      await adminUpsertCoupon({ ...row, id: draft.id });
+    } catch (e) {
+      upsertError = e as Error & { code?: string };
+    }
     setBusy(false);
-    if (error) {
-      toast.error(error.code === "23505" ? "This coupon code already exists" : error.message);
+    if (upsertError) {
+      toast.error(upsertError.code === "23505" ? "This coupon code already exists" : upsertError.message);
       return;
     }
     toast.success("Coupon saved");
@@ -123,9 +122,10 @@ export default function AdminCouponsPage() {
   };
 
   const toggle = async (c: Coupon) => {
-    const { error } = await supabase.from("coupons").update({ active: !c.active }).eq("id", c.id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminUpsertCoupon({ ...c, active: !c.active });
+    } catch (e) {
+      toast.error((e as Error).message);
       return;
     }
     toast.success(c.active ? `${c.code} disabled` : `${c.code} enabled`);
@@ -134,9 +134,10 @@ export default function AdminCouponsPage() {
 
   const del = async (c: Coupon) => {
     if (!confirm(`Delete coupon ${c.code}? Used count: ${c.used_count}`)) return;
-    const { error } = await supabase.from("coupons").delete().eq("id", c.id);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await adminDeleteCoupon(c.id);
+    } catch (e) {
+      toast.error((e as Error).message);
       return;
     }
     refresh();

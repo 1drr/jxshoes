@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 import { eligibleProducts, itemPrice } from "@/lib/style-filter";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { getRepositories } from "@/server/repositories";
 import { runStylistModel } from "@/lib/ai";
 import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
@@ -97,7 +96,7 @@ async function askAi(payload: unknown): Promise<{ picks: PickRow[]; message: str
 
 /** Deterministic rule-based scorer — the honest no-AI fallback (3rd tier). */
 function fallbackPick(
-  pool: Array<Database["public"]["Tables"]["products"]["Row"]>,
+  pool: Array<import("@/server/repositories/types").Product>,
   opts: { occasion: string | null; text: string; maxBudget: number | null },
 ) {
   const corpus = `${opts.text} ${opts.occasion ?? ""}`.toLowerCase();
@@ -152,35 +151,11 @@ export async function POST(req: Request) {
     const json = await req.json();
     const data = input.parse(json);
 
-    const supabaseUrl = process.env["NEXT_PUBLIC_SUPABASE_URL"] || process.env["SUPABASE_URL"];
-    const key =
-      process.env["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] ||
-      process.env["NEXT_PUBLIC_SUPABASE_ANON_KEY"] ||
-      process.env["SUPABASE_PUBLISHABLE_KEY"] ||
-      process.env["SUPABASE_ANON_KEY"];
-
-    if (!supabaseUrl || !key) {
-      return NextResponse.json(
-        { error: "Catalog unavailable. Please try again.", picks: [], message: "" },
-        { status: 500 }
-      );
-    }
-
-    const db = createClient<Database>(supabaseUrl, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: {
-        fetch: (i, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
-          h.set("apikey", key);
-          return fetch(i, { ...init, headers: h });
-        },
-      },
-    });
-
-    const { data: rows, error } = await db.from("products").select("*").eq("active", true);
-    if (error) {
-      return NextResponse.json({ error: "Catalog unavailable. Please try again.", picks: [], message: "" });
+    let rows: Awaited<ReturnType<ReturnType<typeof getRepositories>["catalog"]["listActiveProducts"]>>;
+    try {
+      rows = await getRepositories().catalog.listActiveProducts();
+    } catch {
+      return NextResponse.json({ error: "Catalog unavailable. Please try again.", picks: [], message: "" }, { status: 500 });
     }
 
     const pool = eligibleProducts(rows ?? [], { size: data.size, maxBudget: data.maxBudget });

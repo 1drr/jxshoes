@@ -9,8 +9,8 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
 import { taka } from "@/lib/store";
+import { deliveryPaymentInfo, submitDeliveryPayment } from "@/lib/orders";
 
 const PAY_PHONE_KEY = "jxshoes-pay-phone";
 type Info = { delivery_charge: number; payment_status: string; bkash_number: string };
@@ -28,13 +28,13 @@ export default function PayPage({
   const [busy, setBusy] = useState(false);
 
   const load = async (p: string) => {
-    const { data } = await supabase.rpc("delivery_payment_info", {
-      _order_number: Number(number),
-      _phone: p,
-    });
-    const row = data?.[0];
-    if (row) setInfo({ ...row, delivery_charge: Number(row.delivery_charge) });
-    else if (p) toast.error("Order not found for this phone number");
+    try {
+      const row = await deliveryPaymentInfo(Number(number), p);
+      if (row) setInfo({ ...row, delivery_charge: Number(row.delivery_charge) });
+      else if (p) toast.error("Order not found for this phone number");
+    } catch {
+      if (p) toast.error("Order not found for this phone number");
+    }
   };
 
   useEffect(() => {
@@ -50,13 +50,14 @@ export default function PayPage({
       return;
     }
     setBusy(true);
-    const { data, error } = await supabase.rpc("submit_delivery_payment", {
-      _order_number: Number(number),
-      _phone: phone,
-      _sender: sender,
-    });
+    let ok: boolean;
+    try {
+      ok = await submitDeliveryPayment(Number(number), phone, sender);
+    } catch {
+      ok = false;
+    }
     setBusy(false);
-    if (error || !data) {
+    if (!ok) {
       toast.error("জমা দেওয়া যায়নি, আবার চেষ্টা করুন।");
       return;
     }

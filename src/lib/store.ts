@@ -1,13 +1,17 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
+import { getRepositories } from "@/server/repositories";
+import type {
+  Category as RepoCategory,
+  Product as RepoProduct,
+  PublicStoreSettings as RepoPublicSettings,
+} from "@/server/repositories/types";
 import {
   DEFAULT_SOCIAL_USERNAMES as BRAND_DEFAULT_SOCIALS,
   LOGO_FALLBACK,
 } from "@/lib/brand-defaults";
 
-export type Product = Database["public"]["Tables"]["products"]["Row"];
-export type Category = Database["public"]["Tables"]["categories"]["Row"];
+export type Product = RepoProduct;
+export type Category = RepoCategory;
 
 export const taka = (n: number | string) => `BDT ${Number(n).toLocaleString("en-BD")}`;
 
@@ -16,47 +20,23 @@ export const finalPrice = (p: Pick<Product, "price" | "sale_price">) =>
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("categories").select("*").order("sort_order");
-    if (error) throw error;
-    return data;
-  },
+  queryFn: () => getRepositories().catalog.listCategories(),
 });
 
 export const productsQuery = queryOptions({
   queryKey: ["products"],
-  queryFn: async () => {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("active", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return data;
-  },
+  queryFn: () => getRepositories().catalog.listActiveProducts(),
 });
 
 export const productQuery = (slug: string) =>
   queryOptions({
     queryKey: ["product", slug],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("slug", slug)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => getRepositories().catalog.getProductBySlug(slug),
   });
 
 export const settingsQuery = queryOptions({
   queryKey: ["settings"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("settings").select("*").eq("id", 1).single();
-    if (error) throw error;
-    return data;
-  },
+  queryFn: () => getRepositories().settings.adminSettings(),
 });
 
 /** Shopper-safe settings (delivery charges, pixel id) via a narrow RPC; full settings are admin-only. */
@@ -73,17 +53,14 @@ export const publicSettingsQuery = queryOptions({
         if (Object.keys(merged).length) return merged;
       }
     } catch {
-      // network hiccup — fall through to the legacy RPC below
+      // network hiccup — fall through to the repository RPC below
     }
-    const { data, error } = await supabase.rpc("public_store_settings");
-    if (error) throw error;
-    return data?.[0] ?? null;
+    return getRepositories().settings.publicStoreSettings();
   },
 });
 
-/** Public-safe brand/media/customer-care fields served by public_store_settings(). */
-export type PublicStoreSettings =
-  Database["public"]["Functions"]["public_store_settings"]["Returns"][number];
+/** Public-safe brand/media/customer-care fields served by the settings repository. */
+export type PublicStoreSettings = RepoPublicSettings;
 
 /** Fallbacks used until the owner fills values in the admin panel (or RPC/migration lags). */
 export const DEFAULT_SOCIAL_USERNAMES = BRAND_DEFAULT_SOCIALS;

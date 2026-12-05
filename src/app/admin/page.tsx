@@ -17,7 +17,7 @@ import {
   TrendingUp,
   ShieldCheck
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { adminListOrderItems, adminListOrders, adminListProducts } from "@/lib/admin-data";
 import { ORDER_STATUSES, statusClass } from "@/lib/admin";
 import { taka } from "@/lib/store";
 import { dhakaDayRange, dhakaToday } from "@/lib/style-filter";
@@ -48,22 +48,19 @@ function DashboardContent() {
 
   const { data: orders = [] } = useQuery({
     queryKey: ["admin-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListOrders(),
   });
 
   const { data: products = [] } = useQuery({
     queryKey: ["admin-dashboard-products"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("id, name, stock, low_stock_threshold");
-      if (error) throw error;
-      return data;
+      const data = await adminListProducts();
+      return data.map((p) => ({
+        id: p.id,
+        name: p.name,
+        stock: p.stock,
+        low_stock_threshold: p.low_stock_threshold,
+      }));
     },
   });
 
@@ -92,10 +89,10 @@ function DashboardContent() {
   const printInvoice = async (o: typeof orders[number], e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const { data: items } = await supabase.from("order_items").select("*").eq("order_id", o.id);
+    const items = await adminListOrderItems(o.id).catch(() => []);
     setInvoiceOrder({
       ...o,
-      items: items || [],
+      items,
     });
   };
 

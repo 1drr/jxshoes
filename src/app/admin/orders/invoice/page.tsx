@@ -5,7 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Printer, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { adminGetOrder, adminListOrderItems } from "@/lib/admin-data";
 import { taka, settingsQuery } from "@/lib/store";
 import {
   DEFAULT_BRAND_NAME,
@@ -25,11 +25,11 @@ function InvoicePrintContent() {
     enabled: !!id,
     queryFn: async () => {
       if (!id) return null;
-      const { data, error } = await supabase.from("orders").select("*").eq("id", id).single();
-      if (error) throw error;
+      const data = await adminGetOrder(id);
+      if (!data) return null;
 
-      const { data: items } = await supabase.from("order_items").select("*").eq("order_id", id);
-      return { ...data, items: items || [] };
+      const items = await adminListOrderItems(id).catch(() => []);
+      return { ...data, items };
     },
   });
 

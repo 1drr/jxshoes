@@ -12,30 +12,19 @@ import {
   BarChart3,
   PieChart
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { adminListAllOrderItems, adminListOrders } from "@/lib/admin-data";
 import { taka } from "@/lib/store";
 import { ORDER_STATUSES, statusClass } from "@/lib/admin";
 
 export default function AdminAnalyticsPage() {
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["admin-analytics-orders"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("orders")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListOrders(),
   });
 
   const { data: items = [] } = useQuery({
     queryKey: ["admin-analytics-items"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("order_items").select("*");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => adminListAllOrderItems(),
   });
 
   const stats = useMemo(() => {

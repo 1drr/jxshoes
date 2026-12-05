@@ -7,9 +7,9 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import type { Database } from "@/integrations/supabase/types";
 
-type Product = Database["public"]["Tables"]["products"]["Row"];
+
+import type { Product } from "@/server/repositories/types";
 
 const GENDERS = [
   { value: "men", en: "Men", bn: "পুরুষ" },

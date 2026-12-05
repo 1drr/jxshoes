@@ -39,7 +39,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  adminCreateSignedUrl,
+  adminCreateSignedUrls,
+  adminListMediaUsage,
+  adminListStorage,
+  adminRemoveStorage,
+} from "@/lib/admin-data";
+import { getSession } from "@/lib/auth";
 import { uploadProductImage } from "@/lib/admin";
 import { PhotoEditorModal } from "@/components/admin/PhotoEditorModal";
 import { DragDropUpload } from "@/components/admin/DragDropUpload";
@@ -148,11 +155,11 @@ export default function AdminMediaPage() {
   const [pageDragOver, setPageDragOver] = useState(false);
 
   /* Cloud source browser ------------------------------------------------ */
-  const [provider, setProvider] = useState<"supabase" | "cloudinary">("cloudinary");
+  const [provider, setProvider] = useState<"storage" | "cloudinary">("cloudinary");
 
   const authHeaders = async (): Promise<Record<string, string>> => {
-    const { data: s } = await supabase.auth.getSession();
-    const token = s.session?.access_token;
+    const session = await getSession();
+    const token = session?.accessToken;
     return token ? { Authorization: `Bearer ${token}` } : {};
   };
   useEffect(() => {
@@ -229,8 +236,8 @@ export default function AdminMediaPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin-media-library", provider],
     queryFn: async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) {
+      const session = await getSession();
+      if (!session) {
         // Demo preview mode (no signed-in admin yet).
         return produceDemoLibrary();
       }
@@ -244,35 +251,23 @@ export default function AdminMediaPage() {
           demo: false,
         } as const;
       }
-      const [storageRes, prodsRes, catsRes] = await Promise.all([
-        supabase.storage.from(BUCKET).list("", {
-          limit: 2000,
-          sortBy: { column: "created_at", order: "desc" },
-        }),
-        supabase.from("products").select("images"),
-        supabase.from("categories").select("image_url"),
-      ]);
-      if (storageRes.error) throw storageRes.error;
+      const [entries, mediaUsage] = await Promise.all([adminListStorage(2000), adminListMediaUsage()]);
 
-      const entries = (storageRes.data ?? []).filter((f) => f.name && f.metadata);
       if (entries.length > 0) {
-        const { data: signed } = await supabase.storage
-          .from(BUCKET)
-          .createSignedUrls(entries.map((f) => f.name), 60 * 60 * 24);
-        const urlMap = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+        const urlMap = await adminCreateSignedUrls(entries.map((f) => f.name), 60 * 60 * 24);
 
         const assets: StorageAsset[] = entries.map((f) => ({
           name: f.name,
-          size: f.metadata?.size ?? 0,
-          type: f.metadata?.mimetype ?? "image",
-          createdAt: f.created_at ?? "",
+          size: f.size,
+          type: "image",
+          createdAt: "",
           previewUrl: urlMap.get(f.name) ?? "",
         }));
 
         // DB usage: does any product/category reference this object path?
         const usedUrls = new Set<string>();
-        prodsRes.data?.forEach((p) => p.images?.forEach((u: string) => u && usedUrls.add(u)));
-        catsRes.data?.forEach((c) => c.image_url && usedUrls.add(c.image_url));
+        mediaUsage.productImages.forEach((u) => u && usedUrls.add(u));
+        mediaUsage.categoryImages.forEach((u) => u && usedUrls.add(u));
         const usage = new Map<string, number>();
         assets.forEach((a) => {
           let count = 0;
@@ -378,8 +373,7 @@ export default function AdminMediaPage() {
         qc.invalidateQueries({ queryKey: ["admin-media-library"] });
         return;
       }
-      const { error } = await supabase.storage.from(BUCKET).remove(names);
-      if (error) throw error;
+      await adminRemoveStorage(names);
       toast.success(`Deleted ${names.length} media file(s) from storage.`);
       exitSelectMode();
       qc.invalidateQueries({ queryKey: ["admin-media-library"] });
@@ -392,8 +386,8 @@ export default function AdminMediaPage() {
     try {
       // Refresh a 10-year link so the copied URL stays valid like product images.
       if (name) {
-        const { data } = await supabase.storage.from(BUCKET).createSignedUrl(name, 60 * 60 * 24 * 365 * 10);
-        if (data?.signedUrl) url = data.signedUrl;
+        const signed = await adminCreateSignedUrl(name, 60 * 60 * 24 * 365 * 10);
+        if (signed) url = signed;
       }
       await navigator.clipboard.writeText(url);
       toast.success("Media URL copied to clipboard!");
@@ -433,10 +427,10 @@ export default function AdminMediaPage() {
           >
             <button
               role="tab"
-              aria-selected={provider === "supabase"}
-              onClick={() => setProvider("supabase")}
+              aria-selected={provider === "storage"}
+              onClick={() => setProvider("storage")}
               className={`flex items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wider transition ${
-                provider === "supabase"
+                provider === "storage"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted"
               }`}

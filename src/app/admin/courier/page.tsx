@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { getSession } from "@/lib/auth";
 import { siteUrl } from "@/lib/brand-defaults";
 import { toast } from "sonner";
 
@@ -93,10 +93,10 @@ interface ScopeState {
   configured: boolean | null;
 }
 
-/* Shared (component-independent) Supabase bearer header builder. */
+/* Shared (component-independent) bearer header builder. */
 const authHeaders = async (): Promise<Record<string, string>> => {
-  const { data: s } = await supabase.auth.getSession();
-  const token = s.session?.access_token;
+  const session = await getSession();
+  const token = session?.accessToken;
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
