@@ -1,9 +1,9 @@
 /**
  * Auth facade — the ONLY auth surface UI code may touch.
- * Today it delegates to the Supabase-backed AuthRepository; G2 swaps the
- * implementation (D1 sessions, HttpOnly cookies, Turnstile) without any UI
- * change. When no backend is configured everything resolves to signed-out
- * and sign-in fails with a clean, user-safe message.
+ * The browser implementation talks to the auth API routes (session cookie
+ * flows); server code uses the guard utilities. When no backend is
+ * configured everything resolves to signed-out and sign-in fails with a
+ * clean, user-safe message.
  */
 import { getRepositories } from "@/server/repositories";
 import { httpRepositories } from "@/server/repositories/http";
@@ -71,33 +71,18 @@ export type RouteGuard = { ok: true } | { ok: false; status: number; error: stri
 
 /**
  * requireAdminRoute — verifies the session AND the admin role.
- * G2: when the D1 binding exists this delegates to the cookie-aware guard
- * (HttpOnly cookie first, Bearer header second, rotation applied by the
- * caller when the context carries a Set-Cookie). Falls back to the
- * repository path (Supabase baseline) otherwise.
+ * Delegates to the cookie-aware guard (HttpOnly cookie first, Bearer
+ * header second). Callers should attach the rotation cookie when the
+ * guard context carries one (see jsonWithAuth).
  */
 export async function requireAdminRoute(req: Request): Promise<RouteGuard> {
-  if (typeof window === "undefined") {
-    try {
-      const { getServerD1 } = await import("@/server/d1/client");
-      if (getServerD1() != null) {
-        const { requireAdmin } = await import("@/server/auth/guard");
-        const ctx = await requireAdmin(req);
-        return ctx.ok ? { ok: true } : { ok: false, status: ctx.status, error: ctx.error };
-      }
-    } catch {
-      // fall through to the repository-based guard
-    }
+  if (typeof window !== "undefined") {
+    return { ok: false, status: 403, error: "Admin guards are server-side only." };
   }
-  const token = bearerToken(req);
-  if (!token) return { ok: false, status: 401, error: "Sign in required." };
   try {
-    const user = await getUserFromToken(token);
-    if (!user) return { ok: false, status: 401, error: "Invalid or expired session." };
-    if (!(await hasRole(user.userId, "admin"))) {
-      return { ok: false, status: 403, error: "Admin access required." };
-    }
-    return { ok: true };
+    const { requireAdmin } = await import("@/server/auth/guard");
+    const ctx = await requireAdmin(req);
+    return ctx.ok ? { ok: true } : { ok: false, status: ctx.status, error: ctx.error };
   } catch (e) {
     console.error("[auth] admin guard failed:", e);
     return { ok: false, status: 503, error: "Admin verification unavailable on this server." };

@@ -37,7 +37,7 @@ CREATE TABLE batch_guards (
   ok INTEGER NOT NULL CHECK (ok = 1)
 ) STRICT;
 
--- ── Team accounts (replaces Supabase Auth; no public signup) ──────────────
+-- ── Team accounts (own session auth; no public signup) ────────────────────
 -- Passwords: PBKDF2-SHA256 (WebCrypto), per-user random salt, tuned
 -- iterations (docs/adr/ADR-004). Login rate-limited + Turnstile-able.
 -- First admin is bootstrapped via a one-time secret (never first-signup).

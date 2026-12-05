@@ -144,7 +144,7 @@ export default function AdminSettingsPage() {
 
     // Brand/media fields live in the D1 ops binding — saved via the admin API so
     // values are re-sanitized server-side. Legacy fields (delivery charges,
-    // bKash number, pixel) keep their original Supabase path.
+    // bKash number, pixel) keep their original admin path.
     const brandPayload = {
       brand_name: brand.brand_name.trim(),
       tagline: brand.tagline.trim(),
@@ -236,7 +236,7 @@ export default function AdminSettingsPage() {
           <Input
             value={brand[k]}
             onChange={(e) => setBrandField(k, e.target.value)}
-            placeholder="https://res.cloudinary.com/…"
+            placeholder="/media/products/… (upload via Media)"
             className="bg-card font-mono text-[11px] h-8"
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -566,7 +566,7 @@ export default function AdminSettingsPage() {
               <div className="rounded-lg border border-border p-4 bg-muted/20 space-y-1.5">
                 <p className="font-bold text-xs uppercase tracking-wide text-primary">Infrastructure Secrets</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Cloudflare API token, Supabase service-role key, Cloudinary URL and the vault
+                  Cloudflare API token and the vault
                   encryption key are encrypted Workers secrets on the server — provisioned during
                   deployment, never entered in this panel.
                 </p>

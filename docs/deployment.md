@@ -1,22 +1,30 @@
 # Deployment — JxShoes
 
 100% Cloudflare deployment driven from the local machine via
-`npm run release`. There is **no CI/CD service**: Meghro's GitHub Actions
-workflows were deliberately not imported (archived under
-`docs/reference/meghro/ci/`); git push is backup only and never triggers a
-deploy.
+`npm run release`. There is **no CI/CD service**: the source engine's
+workflow files were deliberately not imported; git push is backup only
+and never triggers a deploy.
 
 ## Stack topology
 
 | Concern | Cloudflare product | Binding |
 | --- | --- | --- |
 | Worker + static assets | Workers + Static Assets (OpenNext) | `ASSETS` |
-| Ops database (settings, vault, rate limits) | D1 | `DB` |
-| Media storage (G2) | R2 | `BUCKET` |
-| Config cache (G2 dynamic settings) | KV | `CONFIG_CACHE` |
-| Email/SMS jobs (G2) | Queues (producer) | `EMAIL_QUEUE` |
+| Engine database (catalog, orders, auth, settings, vault) | D1 | `DB` |
+| Media storage | R2 (content-hash keys, immutable /media) | `BUCKET` |
+| Config cache (live settings, email idempotency) | KV | `CONFIG_CACHE` |
+| Email/SMS jobs | Queues (producers) | `EMAIL_QUEUE`, `SMS_QUEUE` |
 | Style finder AI | Workers AI | `AI` |
-| Durable Objects (live visitors, G2) | — | ships with the DO milestone |
+| Ops Worker (presence, rate limiting, queue consumers) | Workers | `OPS` (service binding) |
+
+A second Worker — `jxshoes-<env>-ops`, config in `workers/ops/wrangler.jsonc`
+— carries what OpenNext cannot expose from the Next.js app: the
+LiveVisitors and RateLimiter Durable Objects (WebSocket hibernation
+presence, exact fixed-window limiting) and the email/SMS queue consumers
+with pluggable providers (Cloudflare Email send binding + generic HTTP;
+log-only when unconfigured). The release pipeline deploys it BEFORE the
+main Worker because the main Worker binds to it (`OPS` service binding +
+`OPS_INTERNAL_TOKEN` shared secret on both).
 
 ## Environments
 
@@ -24,12 +32,13 @@ Two wrangler env blocks in `wrangler.jsonc` keep data fully isolated:
 
 | | staging | production |
 | --- | --- | --- |
-| Worker | `jxshoes-staging` | `jxshoes` |
+| Main Worker | `jxshoes-staging` | `jxshoes` |
+| Ops Worker | `jxshoes-staging-ops` | `jxshoes-ops` |
 | URL | https://jxshoes-staging.standby-app.workers.dev | TBD at cutover |
 | D1 | `jxshoes-staging` (79429df1-02d5-4234-ad82-52932549a40d) | `jxshoes-prod` (created at cutover) |
 | R2 | `jxshoes-staging` | `jxshoes-prod` |
 | KV | `CONFIG_CACHE` (42e534b62c694d81aded9f6b885fba15) | TBD |
-| Queue | `jxshoes-staging-emails` | `jxshoes-prod-emails` |
+| Queues | `jxshoes-staging-emails`, `jxshoes-staging-sms` | `jxshoes-prod-emails`, `jxshoes-prod-sms` |
 
 The production env block intentionally holds placeholder resource ids: an
 accidental `wrangler deploy --env production` fails loudly instead of

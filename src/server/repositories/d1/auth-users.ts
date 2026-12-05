@@ -1,5 +1,5 @@
 /**
- * D1 auth + users repositories (G2-2): own-session auth replacing Supabase.
+ * D1 auth + users repositories (G2-2): own-session auth on Workers.
  *
  * Security model (ADR-004):
  *  - PBKDF2-SHA256, per-user salt, 100k iterations (Workers CPU budget),

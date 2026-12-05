@@ -3,34 +3,161 @@
  *
  * UI and route code import ONLY from the facades (src/lib/store.ts,
  * src/lib/catalog.ts, src/lib/admin-data.ts, src/lib/auth.ts) and this
- * module's factory. No UI file may import a Supabase client directly.
+ * module's factory. The D1 implementation (src/server/repositories/d1)
+ * honors the behavioral contract of the source engine: server-
+ * authoritative money path, per-object authorization, exact limits
+ * (docs/adr/ADR-004-g2-d1-moneypath.md).
  *
- * G2 (D1 port) swaps `supabase/*` implementations for D1-backed ones that
- * honor the same interfaces and the behavioral contract in
- * docs/agent/ENGINE_SPEC.md (server-authoritative money path, per-object
- * authorization, exact limits) — without touching a single UI file.
- *
- * Domain types are aliased from the generated Supabase schema today; they
- * are the STABLE contract (SQLite JSON columns must map onto the same
- * shapes: text[] → string[] via JSON, timestamptz → ISO strings).
+ * Domain types are defined HERE (G2-9: the generated schema of the legacy
+ * hosted provider is gone). SQLite JSON columns map onto the same shapes:
+ * text[] → string[] via JSON, timestamptz → ISO strings, money → INTEGER
+ * BDT taka surfaced as number.
  */
-import type { Database } from "@/integrations/supabase/types";
+
+// ── JSON value tree (size charts and other jsonb-ish columns) ──────────────
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
 
 // ── Domain row types (stable contract) ─────────────────────────────────────
 
-export type Product = Database["public"]["Tables"]["products"]["Row"];
-export type ProductInsert = Database["public"]["Tables"]["products"]["Insert"];
-export type ProductUpdate = Database["public"]["Tables"]["products"]["Update"];
-export type Category = Database["public"]["Tables"]["categories"]["Row"];
-export type CategoryInsert = Database["public"]["Tables"]["categories"]["Insert"];
-export type CategoryUpdate = Database["public"]["Tables"]["categories"]["Update"];
+export interface Product {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  category_id: string | null;
+  price: number;
+  sale_price: number | null;
+  sizes: string[];
+  colors: string[];
+  images: string[];
+  stock: number;
+  featured: boolean;
+  active: boolean;
+  created_at: string;
+  low_stock_threshold: number;
+  size_chart: Json | null;
+}
+export interface ProductInsert {
+  id?: string;
+  name: string;
+  slug: string;
+  description?: string;
+  category_id?: string | null;
+  price: number;
+  sale_price?: number | null;
+  sizes?: string[];
+  colors?: string[];
+  images?: string[];
+  stock?: number;
+  featured?: boolean;
+  active?: boolean;
+  low_stock_threshold?: number;
+  size_chart?: Json | null;
+}
+export interface ProductUpdate {
+  name?: string;
+  slug?: string;
+  description?: string;
+  category_id?: string | null;
+  price?: number;
+  sale_price?: number | null;
+  sizes?: string[] | null;
+  colors?: string[] | null;
+  images?: string[] | null;
+  stock?: number;
+  featured?: boolean | null;
+  active?: boolean | null;
+  low_stock_threshold?: number;
+  size_chart?: Json | null;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  image_url: string | null;
+  sort_order: number;
+  created_at: string;
+  size_chart: Json | null;
+}
+export interface CategoryInsert {
+  id?: string;
+  name: string;
+  slug: string;
+  image_url?: string | null;
+  sort_order?: number;
+  size_chart?: Json | null;
+}
+export interface CategoryUpdate {
+  name?: string;
+  slug?: string;
+  image_url?: string | null;
+  sort_order?: number;
+  size_chart?: Json | null;
+}
 export type ProductCategoryPair = { product_id: string; category_id: string };
-export type Order = Database["public"]["Tables"]["orders"]["Row"];
-export type OrderUpdate = Database["public"]["Tables"]["orders"]["Update"];
-export type OrderItem = Database["public"]["Tables"]["order_items"]["Row"];
-export type OrderEvent = Database["public"]["Tables"]["order_events"]["Row"];
-export type Coupon = Database["public"]["Tables"]["coupons"]["Row"];
-export type Review = {
+
+export interface Order {
+  id: string;
+  order_number: number;
+  customer_name: string;
+  phone: string;
+  address: string;
+  area: string;
+  inside_dhaka: boolean;
+  note: string | null;
+  subtotal: number;
+  delivery_charge: number;
+  discount_amount: number;
+  coupon_code: string;
+  total: number;
+  status: string;
+  payment_status: string;
+  payment_sender: string | null;
+  payment_submitted_at: string | null;
+  confirmation_sms_sent_at: string | null;
+  customer_email: string | null;
+  created_at: string;
+}
+export interface OrderUpdate {
+  status?: string;
+  payment_status?: string;
+  payment_sender?: string | null;
+  note?: string | null;
+  confirmation_sms_sent_at?: string | null;
+  payment_submitted_at?: string | null;
+}
+export interface OrderItem {
+  id: string;
+  order_id: string;
+  product_id: string | null;
+  product_name: string;
+  size: string | null;
+  color: string | null;
+  unit_price: number;
+  quantity: number;
+}
+export interface OrderEvent {
+  id: string;
+  order_id: string;
+  action: string;
+  actor_email: string | null;
+  created_at: string;
+}
+export interface Coupon {
+  id: string;
+  code: string;
+  type: string;
+  value: number;
+  min_subtotal: number;
+  max_discount: number | null;
+  usage_limit: number | null;
+  used_count: number;
+  expires_at: string | null;
+  active: boolean;
+  created_at: string;
+}
+export interface Review {
   id: string;
   product_id: string;
   rating: number;
@@ -40,12 +167,57 @@ export type Review = {
   location: string;
   verified: boolean;
   created_at: string;
-};
+}
 export type AdminReview = Review & { approved: boolean; products: { name: string; slug: string } | null };
 export type ReviewWithProduct = Review & { products: { name: string; slug: string } | null };
-export type SettingsRow = Database["public"]["Tables"]["settings"]["Row"];
-export type PublicStoreSettings =
-  Database["public"]["Functions"]["public_store_settings"]["Returns"][number];
+
+export interface SettingsRow {
+  id: number;
+  delivery_inside_dhaka: number;
+  delivery_outside_dhaka: number;
+  bkash_number: string;
+  meta_pixel_id: string;
+  brand_name: string;
+  tagline: string;
+  hotline_phone: string;
+  contact_email: string;
+  shop_address: string;
+  business_hours: string;
+  whatsapp_number: string;
+  facebook_username: string;
+  instagram_username: string;
+  tiktok_username: string;
+  logo_url: string;
+  favicon_url: string;
+  default_og_url: string;
+  hero_media_url: string;
+  hero_media_type: string;
+  invoice_signature_url: string;
+  gsc_verification: string;
+  updated_at: string;
+}
+
+export interface PublicStoreSettings {
+  delivery_inside_dhaka: number;
+  delivery_outside_dhaka: number;
+  meta_pixel_id: string;
+  brand_name: string;
+  tagline: string;
+  hotline_phone: string;
+  contact_email: string;
+  shop_address: string;
+  business_hours: string;
+  whatsapp_number: string;
+  facebook_username: string;
+  instagram_username: string;
+  tiktok_username: string;
+  logo_url: string;
+  favicon_url: string;
+  default_og_url: string;
+  hero_media_url: string;
+  hero_media_type: string;
+  gsc_verification: string;
+}
 export type ReviewStats = { total: number; avg_rating: number };
 export type AppRole = "admin" | "moderator" | "user";
 export type SessionInfo = {
@@ -97,13 +269,13 @@ export type StorageAsset = {
   size: number;
 };
 
-/** Storage listing entry before URL signing. */
+/** Storage listing entry before URL resolution. */
 export interface StorageListEntry {
   name: string;
   size: number;
 }
 
-// ── Repository interfaces (the G2 contract) ────────────────────────────────
+// ── Repository interfaces (the engine contract) ────────────────────────────
 
 export interface CatalogRepository {
   /** Storefront: active products, newest first. */
@@ -146,13 +318,13 @@ export interface OrdersRepository {
    * Returns the order number.
    */
   placeOrder(input: PlaceOrderInput): Promise<number>;
-  /** Read-only coupon preview for checkout UI (ENGINE_SPEC §2.7). */
+  /** Read-only coupon preview for checkout UI. */
   checkCoupon(code: string, subtotal: number): Promise<CouponCheckResult>;
-  /** Public tracking: order number + matching phone digits (ENGINE_SPEC §2.3). */
+  /** Public tracking: order number + matching phone digits. */
   trackOrder(orderNumber: number, phone: string): Promise<TrackedOrder | null>;
-  /** Shopper-safe payment info after order#+phone match (ENGINE_SPEC §2.4). */
+  /** Shopper-safe payment info after order#+phone match. */
   deliveryPaymentInfo(orderNumber: number, phone: string): Promise<DeliveryPaymentInfo | null>;
-  /** Manual bKash submission with BD mobile guard (ENGINE_SPEC §2.5). */
+  /** Manual bKash submission with BD mobile guard. */
   submitDeliveryPayment(orderNumber: number, phone: string, sender: string): Promise<boolean>;
   /** Order email flow (server side): order + items for a verified requester. */
   getOrderForEmail(orderNumber: number, phone: string): Promise<
@@ -175,18 +347,18 @@ export interface OrdersRepository {
 }
 
 export interface SettingsRepository {
-  /** Shopper-safe settings subset (ENGINE_SPEC §2.6 — no admin-only fields). */
+  /** Shopper-safe settings subset (19 public fields, no admin-only data). */
   publicStoreSettings(): Promise<PublicStoreSettings | null>;
   /** Full settings row (admin only). */
   adminSettings(): Promise<SettingsRow | null>;
-  /** Update money/logistics fields (admin only). */
+  /** Update money/logistics + brand fields (admin only). */
   updateSettings(patch: Partial<SettingsRow>): Promise<void>;
 }
 
 export interface ReviewsRepository {
   productReviews(productId: string): Promise<Review[]>;
   latestReviews(limit: number): Promise<ReviewWithProduct[]>;
-  /** Honest aggregate over approved reviews (ENGINE_SPEC §2.8). */
+  /** Honest aggregate over approved reviews. */
   reviewStats(): Promise<ReviewStats | null>;
   /** Per-product public (approved) review aggregate for PDP JSON-LD. */
   productReviewStats(productId: string): Promise<{ count: number; avg: number | null }>;
@@ -219,9 +391,9 @@ export interface CouponsRepository {
 }
 
 export interface UsersRepository {
-  /** Admin team list (auth users + their single role). */
+  /** Admin team list (users + their single role). */
   listTeam(): Promise<TeamMember[]>;
-  /** Create a team member (auth user + initial role row). */
+  /** Create a team member (account + initial role row). */
   createTeamUser(
     email: string,
     password: string,
@@ -239,7 +411,7 @@ export interface AuthRepository {
   signOut(): Promise<void>;
   /** Subscribe to session changes; returns an unsubscribe fn. */
   onAuthStateChange(callback: (session: SessionInfo | null) => void): () => void;
-  /** Role check used by admin gates (ENGINE_SPEC §2.9). */
+  /** Role check used by admin gates. */
   hasRole(userId: string, role: AppRole): Promise<boolean>;
   /** Server-side bearer-token verification for API routes. */
   getUserFromToken(token: string): Promise<SessionInfo | null>;

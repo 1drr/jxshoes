@@ -29,9 +29,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: false, reason: "Invalid payload" }, { status: 400 });
     }
 
-    // D1 path: cookie session + role matrix (admin or moderator).
+    // Cookie session + role matrix (admin or moderator).
     const db = getServerD1();
-    if (db) {
+    if (!db) {
+      return NextResponse.json({ sent: false, reason: "backend_unavailable" }, { status: 503 });
+    }
+    {
       const ctx = await requireOrderAccess(req);
       if (!ctx.ok || !ctx.session) {
         return NextResponse.json({ sent: false, reason: ctx.error }, { status: ctx.status });
@@ -65,27 +68,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ sent: true, reason: null, queued: true });
     }
 
-    // Legacy (Supabase) path kept until G2-9 removes the baseline.
-    const { bearerToken, getUserFromToken, hasRole } = await import("@/lib/auth");
-    const { getRepositories } = await import("@/server/repositories");
-    const token = bearerToken(req);
-    if (!token) {
-      return NextResponse.json({ sent: false, reason: "Unauthorized: Missing Bearer Token" }, { status: 401 });
-    }
-    const user = await getUserFromToken(token);
-    if (!user) {
-      return NextResponse.json({ sent: false, reason: "Unauthorized: Invalid Session Token" }, { status: 401 });
-    }
-    const isAdmin = await hasRole(user.userId, "admin");
-    let isModerator = false;
-    if (!isAdmin) isModerator = await hasRole(user.userId, "moderator");
-    if (!isAdmin && !isModerator) {
-      return NextResponse.json({ sent: false, reason: "Forbidden: Administrative Authorization Required" }, { status: 403 });
-    }
-    const order = await (await getRepositories()).orders.getOrder(parsed.data.orderId);
-    if (!order) return NextResponse.json({ sent: false, reason: "Order not found" });
-    if (order.confirmation_sms_sent_at) return NextResponse.json({ sent: false, reason: "Already sent" });
-    return NextResponse.json({ sent: false, reason: "SMS not set up yet" }, { status: 503 });
   } catch (error) {
     console.error("SMS error:", error);
     return NextResponse.json({ sent: false, reason: "Internal error" }, { status: 500 });

@@ -1,5 +1,5 @@
 /**
- * D1 catalog repository — G2 port of the Supabase catalog surface.
+ * D1 catalog repository — G2 port of the engine catalog surface.
  * Same interface, same row shapes; SQLite JSON columns mapped in rows.ts.
  * Authorization is NOT handled here (repository layer is data-only);
  * route guards enforce the public/admin split (ENGINE_SPEC §4).

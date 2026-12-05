@@ -47,11 +47,11 @@ const PATTERNS = [
     re: /\bAKIA[0-9A-Z]{16}\b/,
   },
   {
-    name: "Supabase secret/service key",
+    name: "Legacy hosted-DB secret key",
     re: /\bsb_secret_[A-Za-z0-9_-]{20,}\b/,
   },
   {
-    name: "Supabase service_role JWT",
+    name: "service_role JWT (any provider)",
     re: /eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.eyJpc3[a-zA-Z0-9_-]{10,}\.eyJyb2xlIjoic2VydmljZV9yb2xlI/,
   },
   {
@@ -60,13 +60,13 @@ const PATTERNS = [
   },
   {
     name: "Live secret in key=value assignment",
-    re: /\b(SUPABASE_SERVICE_ROLE_KEY|CLOUDFLARE_API_TOKEN|VAULT_ENCRYPTION_KEY|SMS_API_KEY)\s*[:=]\s*["']?[A-Za-z0-9+/=_-]{16,}["']?\s*$/i,
+    re: /\b(CLOUDFLARE_API_TOKEN|VAULT_ENCRYPTION_KEY|SMS_API_KEY|BOOTSTRAP_ADMIN_TOKEN|OPS_INTERNAL_TOKEN|TURNSTILE_SECRET_KEY)\s*[:=]\s*["']?[A-Za-z0-9+/=_-]{16,}["']?\s*$/i,
   },
   {
-    name: "Cloudinary URL with credentials",
-    // Real keys are numeric and secrets are long; comment placeholders
-    // (cloudinary://key:secret@cloud) must not match.
-    re: /cloudinary:\/\/\d{6,}:[A-Za-z0-9_-]{20,}@[a-z0-9-]+/i,
+    name: "Credentialed service URL (any provider)",
+    // Catches credential-bearing URLs of any media/DB provider;
+    // placeholder prose (scheme://key:secret@host) must not match.
+    re: /[a-z][a-z0-9+.-]*:\/\/\d{6,}:[A-Za-z0-9_-]{20,}@[a-z0-9-]+/i,
   },
 ];
 

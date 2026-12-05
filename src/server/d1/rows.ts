@@ -8,8 +8,7 @@
  */
 import { iso } from "./client";
 
-// Domain row types (local copies of the stable contract — the Supabase
-// generated types disappear in G2-9; shapes are identical).
+// Domain row types — the stable contract from repositories/types.ts.
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
 
 export interface ProductRow {

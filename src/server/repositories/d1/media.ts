@@ -1,5 +1,5 @@
 /**
- * D1/R2 media repository — replaces Supabase Storage (ENGINE_SPEC §16).
+ * D1/R2 media repository — object storage on Workers (engine §16 mapping).
  *
  * Objects live in the private R2 bucket (binding BUCKET). Public reads go
  * through /media/<key> which serves content-hash-named objects with

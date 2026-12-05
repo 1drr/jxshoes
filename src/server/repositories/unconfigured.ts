@@ -13,7 +13,7 @@ import type { Repositories } from "./types";
 export class BackendNotConfiguredError extends Error {
   constructor() {
     super(
-      "Data backend is not configured. Set the Supabase environment variables (interim) or deploy the D1 backend (G2)."
+      "Data backend is not configured. Deploy with the D1 binding (Cloudflare) to enable the engine."
     );
     this.name = "BackendNotConfiguredError";
   }

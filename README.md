@@ -17,17 +17,17 @@ deploys that do not depend on GitHub.
 | Framework | Next.js 15 (App Router, React 19) |
 | Worker runtime | Cloudflare Workers via OpenNext Cloudflare (`@opennextjs/cloudflare`) |
 | Database | Cloudflare D1 (ops: settings, vault, rate limits) — full D1 port is the G2 milestone |
-| Media | Cloudflare R2 (replaces Cloudinary in G2) |
+| Media | Cloudflare R2 (content-addressed, immutable /media URLs) |
 | Config cache | Cloudflare KV |
 | AI | Workers AI (style finder) |
-| Auth/data (interim) | Supabase behind `src/server/repositories` — swapped to D1 in G2 without touching UI |
+| Auth/data | Own D1 sessions (PBKDF2 + HttpOnly cookies) behind `src/server/repositories` |
 | Styling | Tailwind CSS v4 + shadcn/ui primitives |
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local   # fill values or leave Supabase empty for a clean run
+cp .env.example .env.local   # deploy-time values only; runtime secrets use wrangler
 npm run dev                  # http://localhost:3000
 ```
 
@@ -58,8 +58,8 @@ npm run build:worker # OpenNext Cloudflare bundle (.open-next/worker.js)
 src/
   app/                 # Next.js App Router pages (storefront, admin, API routes)
   components/          # ui/ (shadcn primitives), store/, admin/ components
-  server/repositories/ # data provider interface (G2 swap point; Supabase impl today)
-  integrations/        # supabase client (interim; removed in G2)
+  server/repositories/ # data provider interfaces (D1 server + HTTP browser impls)
+  server/auth/         # PBKDF2 passwords, sessions, TOTP, route guards
   lib/                 # domain logic: catalog, cart, settings, vault, email, AI
   test/                # vitest unit tests
 d1/migrations/         # D1 schema (ops store: settings, vault, rate limits)

@@ -11,9 +11,7 @@ import {
 type Guard = { ok: true } | { ok: false; status: number; error: string };
 
 /**
- * Verifies the caller holds a valid Supabase session with the admin role.
- * Mirrors /api/admin/brand-settings — degrades to a clean 503 when the server
- * lacks SUPABASE_SERVICE_ROLE_KEY (e.g. local dev) instead of throwing.
+ * Verifies the caller holds a valid admin session (cookie or Bearer).
  */
 const requireAdmin = requireAdminRoute;
 

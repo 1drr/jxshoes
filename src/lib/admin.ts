@@ -29,9 +29,9 @@ export function eventLabel(action: string) {
 }
 
 /**
- * Uploads an image to the Cloudinary CDN and returns its permanent URL.
+ * Uploads an image to the media bucket and returns its permanent URL.
  * All admin uploads (products, categories, media manager, photo editor) go
- * through here so every image is stored in Cloudinary, organized per folder:
+ * through here so every image is stored in R2, organized per folder:
  *   jxshoes/products | jxshoes/categories | jxshoes/media
  */
 export async function uploadProductImage(
@@ -51,6 +51,6 @@ export async function uploadProductImage(
     body: fd,
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(json?.error || `Cloudinary upload failed (${res.status})`);
+  if (!res.ok) throw new Error(json?.error || `Media upload failed (${res.status})`);
   return json.asset.previewUrl as string;
 }

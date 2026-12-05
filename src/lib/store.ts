@@ -44,8 +44,8 @@ export const publicSettingsQuery = queryOptions({
   queryKey: ["public-settings"],
   staleTime: 60_000, // header/footer/hero read this on every page — keep it light
   queryFn: async () => {
-    // Merged view (Supabase RPC ∪ D1 brand row) — the panel writes 0009 brand
-    // fields to D1, so the storefront API is the only source that has them.
+    // Merged view from the live settings service (money + brand tables).
+    // The storefront API is the single public source for them.
     try {
       const res = await fetch("/api/public/settings");
       if (res.ok) {

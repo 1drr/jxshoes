@@ -1,7 +1,7 @@
 /**
  * HTTP repository set — the browser-side implementation used when data must
  * flow through the API routes (no direct DB access from the client, the
- * Cloudflare-only replacement for the Supabase anon client).
+ * Cloudflare-only browser data path).
  *
  * Same interfaces as the D1 server implementations; every call hits an
  * internal route. State-changing calls carry the `X-JxShoes-Api` header

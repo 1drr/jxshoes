@@ -52,7 +52,7 @@ interface WorkersAi {
 }
 
 // R2 bucket binding (wrangler.jsonc env → "r2_buckets": [{"binding": "BUCKET"}]).
-// Media storage (G2 replaces Cloudinary/Supabase Storage with this).
+// Media storage (R2 object bucket).
 interface R2ObjectMetadata {
   size?: number;
   uploaded?: Date;

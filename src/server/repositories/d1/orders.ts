@@ -527,7 +527,7 @@ export function d1OrdersRepository(db: D1Database): OrdersRepository & {
         .all<OrderRow>();
       const row = (rows.results ?? [])[0];
       if (!row) return null;
-      // Last-11-digits match (route contract, mirrors the Supabase impl).
+      // Last-11-digits match (route contract).
       const last11 = (s: string) => digits(s).slice(-11);
       if (last11(row.phone) !== last11(phone ?? "")) return null;
       if (!row.customer_email) return null;

@@ -25,7 +25,8 @@
       "vars": {
         "NEXT_PUBLIC_SITE_URL": "https://jxshoes-staging.standby-app.workers.dev",
         "NEXT_PUBLIC_OPS_URL": "https://jxshoes-staging-ops.standby-app.workers.dev",
-        "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        "WORKERS_AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "MAIL_TRANSPORT": "queue"
       },
       "ai": {
         "binding": "AI"

@@ -23,7 +23,7 @@ Cloudflare-only port (G2).
    moves from "first signup becomes admin" to a seeded one-time setup token
    in G2.
 4. **Product media** lives in private storage with admin-only upload
-   (today the interim Supabase bucket; R2 after G2) — same caps: image
+   (the R2 bucket; admin-only upload) — same caps: image
    ≤10MB, video ≤20MB (mp4/webm/mov).
 5. **Cart** is client-side localStorage (`jxshoes-cart`) until checkout;
    quantity clamps 1–20, ≤50 lines.
@@ -59,10 +59,10 @@ Cloudflare-only port (G2).
 
 ## Project rules (charter-distilled)
 
-- **Cloudflare-only** (ADR-002): Supabase/Cloudinary/Lovable/GitHub-Actions
-  dependencies are forbidden in the final state. The interim Supabase
-  provider lives behind `src/server/repositories` and is deleted in G2 —
-  UI and routes must never import `@/integrations/supabase/*` directly.
+- **Cloudflare-only** (ADR-002): external database/auth/media/CDN/CI
+  dependencies are forbidden. The engine runs on D1/R2/Workers with own
+  session auth; UI and routes reach data only through the repository
+  facades, never bindings or service clients directly.
 - **Settings-driven identity:** no brand/contact/pricing facts in code;
   every customer-visible value flows from D1 `store_settings` →
   `/api/public/settings`, with fallbacks only in

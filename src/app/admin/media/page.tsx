@@ -41,10 +41,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   adminCreateSignedUrl,
-  adminCreateSignedUrls,
-  adminListMediaUsage,
-  adminListStorage,
-  adminRemoveStorage,
 } from "@/lib/admin-data";
 import { getSession } from "@/lib/auth";
 import { uploadProductImage } from "@/lib/admin";
@@ -63,7 +59,7 @@ interface StorageAsset {
   createdAt: string;
   /** 24h signed URL for previews inside this session. */
   previewUrl: string;
-  /** Cloudinary assets: permanent CDN URL (never expires). */
+  /** Bucket assets: permanent /media URL (content-addressed). */
   directUrl?: string;
 }
 
@@ -154,8 +150,7 @@ export default function AdminMediaPage() {
   /* Global page-level drop overlay ------------------------------------ */
   const [pageDragOver, setPageDragOver] = useState(false);
 
-  /* Cloud source browser ------------------------------------------------ */
-  const [provider, setProvider] = useState<"storage" | "cloudinary">("cloudinary");
+  /* Media library source: the R2-backed /api/admin/media route --------- */
 
   const authHeaders = async (): Promise<Record<string, string>> => {
     const session = await getSession();
@@ -211,7 +206,7 @@ export default function AdminMediaPage() {
     (async () => {
       for (const item of items) {
         try {
-          // Every upload lands in Cloudinary, organized under jxshoes/media.
+          // Every upload lands in R2, content-addressed under jxshoes media keys.
           const url = await uploadProductImage(item.file, "media");
           setQueue((prev) =>
             prev.map((u) => (u.id === item.id ? { ...u, status: "done", url } : u))
@@ -234,52 +229,21 @@ export default function AdminMediaPage() {
 
   /* Library data ------------------------------------------------------- */
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-media-library", provider],
+    queryKey: ["admin-media-library"],
     queryFn: async () => {
       const session = await getSession();
       if (!session) {
         // Demo preview mode (no signed-in admin yet).
         return produceDemoLibrary();
       }
-      if (provider === "cloudinary") {
-        const res = await fetch("/api/admin/media", { headers: await authHeaders() });
-        const json = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(json?.error || `Cloudinary request failed (${res.status})`);
-        return {
-          assets: (json.assets ?? []) as StorageAsset[],
-          usage: new Map<string, number>(Object.entries(json.usage ?? {})),
-          demo: false,
-        } as const;
-      }
-      const [entries, mediaUsage] = await Promise.all([adminListStorage(2000), adminListMediaUsage()]);
-
-      if (entries.length > 0) {
-        const urlMap = await adminCreateSignedUrls(entries.map((f) => f.name), 60 * 60 * 24);
-
-        const assets: StorageAsset[] = entries.map((f) => ({
-          name: f.name,
-          size: f.size,
-          type: "image",
-          createdAt: "",
-          previewUrl: urlMap.get(f.name) ?? "",
-        }));
-
-        // DB usage: does any product/category reference this object path?
-        const usedUrls = new Set<string>();
-        mediaUsage.productImages.forEach((u) => u && usedUrls.add(u));
-        mediaUsage.categoryImages.forEach((u) => u && usedUrls.add(u));
-        const usage = new Map<string, number>();
-        assets.forEach((a) => {
-          let count = 0;
-          usedUrls.forEach((u) => {
-            if (u.includes(pathInUrl(a.name))) count += 1;
-          });
-          usage.set(a.name, count);
-        });
-
-        return { assets, usage, demo: false };
-      }
-      return { assets: [] as StorageAsset[], usage: new Map<string, number>(), demo: false };
+      const res = await fetch("/api/admin/media", { headers: { ...(await authHeaders()), "X-JxShoes-Api": "1" } });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || `Media library request failed (${res.status})`);
+      return {
+        assets: (json.assets ?? []) as StorageAsset[],
+        usage: new Map<string, number>(Object.entries(json.usage ?? {})),
+        demo: false,
+      } as const;
     },
   });
 
@@ -360,23 +324,19 @@ export default function AdminMediaPage() {
       return;
     }
     try {
-      if (provider === "cloudinary") {
+      {
         const res = await fetch("/api/admin/media", {
           method: "DELETE",
-          headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+          headers: { "Content-Type": "application/json", "X-JxShoes-Api": "1", ...(await authHeaders()) },
           body: JSON.stringify({ ids: names }),
         });
         const json = await res.json().catch(() => null);
-        if (!res.ok) throw new Error(json?.error || `Cloudinary delete failed (${res.status})`);
-        toast.success(`Deleted ${names.length} media file(s) from Cloudinary.`);
+        if (!res.ok) throw new Error(json?.error || `Media delete failed (${res.status})`);
+        toast.success(`Deleted ${names.length} media file(s).`);
         exitSelectMode();
         qc.invalidateQueries({ queryKey: ["admin-media-library"] });
         return;
       }
-      await adminRemoveStorage(names);
-      toast.success(`Deleted ${names.length} media file(s) from storage.`);
-      exitSelectMode();
-      qc.invalidateQueries({ queryKey: ["admin-media-library"] });
     } catch (e) {
       toast.error((e as Error).message || "Failed to delete media.");
     }
@@ -420,36 +380,7 @@ export default function AdminMediaPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <div
-            className="flex items-center rounded-md border border-input overflow-hidden h-9"
-            role="tablist"
-            aria-label="Media source"
-          >
-            <button
-              role="tab"
-              aria-selected={provider === "storage"}
-              onClick={() => setProvider("storage")}
-              className={`flex items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wider transition ${
-                provider === "storage"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <HardDrive className="size-3" /> Supabase
-            </button>
-            <button
-              role="tab"
-              aria-selected={provider === "cloudinary"}
-              onClick={() => setProvider("cloudinary")}
-              className={`flex items-center gap-1.5 px-3 text-xs font-semibold uppercase tracking-wider transition ${
-                provider === "cloudinary"
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <Cloud className="size-3" /> Cloudinary
-            </button>
-          </div>
+          
           <Button
             variant={selectMode ? "secondary" : "outline"}
             size="sm"
@@ -478,7 +409,7 @@ export default function AdminMediaPage() {
         isUploading={queue.some((u) => u.status === "uploading")}
         multiple={true}
         label="Drag & drop high-resolution apparel photos here to bulk upload"
-        sublabel="Stored instantly in the Cloudinary CDN (jxshoes/media) • JPG, PNG, WebP up to 10MB"
+        sublabel="Stored in the R2 media bucket (content-addressed /media URLs) • JPG, PNG, WebP up to 10MB"
         className="bg-card shadow-xs"
       />
 
@@ -563,9 +494,7 @@ export default function AdminMediaPage() {
             <span className="text-[10px] font-bold uppercase tracking-wider">Storage Used</span>
           </div>
           <p className="text-2xl font-bold mt-1">{formatBytes(totalStorage)}</p>
-          <p className="text-[11px] text-muted-foreground">
-            {provider === "cloudinary" ? "Cloudinary CDN" : "Supabase storage (legacy)"}
-          </p>
+          <p className="text-[11px] text-muted-foreground">R2 media bucket (immutable /media URLs)</p>
         </div>
       </div>
 

@@ -25,7 +25,7 @@ let brandCache: { at: number; row: BrandSettings | null } | null = null;
 /**
  * Cached read of the brand/settings singleton row.
  * Returns null when D1 is unavailable or the row has no values yet — callers
- * then fall back to Supabase RPC data / bundled defaults.
+ * then fall back to bundled defaults.
  */
 export async function getBrandSettings(): Promise<BrandSettings | null> {
   if (brandCache && Date.now() - brandCache.at < BRAND_TTL_MS) return brandCache.row;

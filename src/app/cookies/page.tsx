@@ -145,7 +145,7 @@ export default function CookiesPage() {
                   <tr>
                     <td className="p-3 font-mono font-medium text-foreground">sb-auth-token</td>
                     <td className="p-3">Local Storage / Cookie</td>
-                    <td className="p-3">Supabase</td>
+                    <td className="p-3">Cloudflare D1</td>
                     <td className="p-3">Secures encrypted session tokens for authenticated administrative users.</td>
                     <td className="p-3">Session / Refresh Token</td>
                   </tr>

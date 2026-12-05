@@ -44,7 +44,6 @@
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.0.10",
-    "@supabase/supabase-js": "^2.118.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@tanstack/react-query": "^5.66.0",
     "class-variance-authority": "^0.7.1",
@@ -74,9 +73,11 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261203.1",
     "@opennextjs/cloudflare": "^1.20.20",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.16.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "better-sqlite3": "^13.2.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "15.5.29",
     "typescript": "^5.8.3",
@@ -84,5 +85,5 @@
     "vitest": "^5.1.2",
     "wrangler": "^4.151.1"
   },
-  "description": "JxShoes — Bangladeshi online shoe store on a 100% Cloudflare stack (Workers + D1 + R2)"
+  "description": "JxShoes — Bangladeshi online shoe store on a 100% Cloudflare stack (Workers + D1 + R2 + Queues + Durable Objects)"
 }

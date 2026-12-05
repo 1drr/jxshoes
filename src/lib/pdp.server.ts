@@ -1,6 +1,6 @@
 // JxShoes — server-side reads for PDP metadata & JSON-LD.
 // All access goes through the repository layer; nothing here touches a
-// Supabase client directly (G2 swaps the provider transparently).
+// provider directly (G2 swaps implementations transparently).
 
 import { getRepositories } from "@/server/repositories";
 import type { Product } from "@/server/repositories/types";

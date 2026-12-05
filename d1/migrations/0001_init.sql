@@ -1,10 +1,11 @@
 -- 0001_init.sql — MEGHRO ops store (Cloudflare D1 "meghro-ops")
 -- Scope rule (see docs/IMPLEMENTATION-PLAN.md → Platform data split):
 --   D1 holds NON-MONEY, display/ops data only.
---   Money path (orders, pricing, coupon redemption, auth) stays in Supabase Postgres.
+--   (G2 note: the money path now ALSO lives in D1 — migration 0003+; this
+--   header documents the original split at import time.)
 -- Timestamps are unix epoch seconds; D1 runs modern SQLite (unixepoch() supported).
 
--- ── Brand, media & customer-care settings (mirrors Supabase migration 0009) ──
+-- ── Brand, media & customer-care settings (mirrors the engine's brand columns) ──
 -- Single row (id = 1), written only by the admin API after the admin-role guard.
 -- invoice_signature_url is stored here but NEVER served through the public merge.
 CREATE TABLE IF NOT EXISTS store_settings (

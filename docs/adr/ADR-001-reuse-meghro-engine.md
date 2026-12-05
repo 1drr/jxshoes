@@ -14,7 +14,7 @@ courier/payment vault, admin console, settings-driven branding, and AI
 style finder.
 
 The owner already owns a production-proven engine with exactly this
-feature set: **Meghro** (Bangladeshi apparel store; Next.js + Supabase +
+feature set: **Meghro** (Bangladeshi apparel store; Next.js + hosted Postgres/auth +
 Cloudflare + Workers AI). Its engine behavior was extracted into a
 behavioral contract (`docs/agent/ENGINE_SPEC.md`) covering the data model,
 the SECURITY DEFINER money path, RLS matrix, triggers, limits, and SEO
@@ -40,9 +40,9 @@ rules:
   contact facts, brand assets, demo catalog, and its commit history
   (imported as a single scrubbed commit; original history not copied).
 - **What is replaced:** identity (brand → JxShoes, settings-driven),
-  infrastructure (Supabase → Cloudflare-only per ADR-002), and deployment
+  infrastructure (→ Cloudflare-only per ADR-002), and deployment
   (GitHub Actions → local `npm run release`).
-- The Supabase data path survives only **interim**, behind the repository
+- The legacy hosted data path survived only **interim**, behind the repository
   layer (`src/server/repositories`), so the G2 D1 port swaps providers
   without touching UI.
 - The behavioral contract for the port is `docs/agent/ENGINE_SPEC.md`;
