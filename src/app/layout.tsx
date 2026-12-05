@@ -6,6 +6,15 @@ import { faviconSrc, socialUrls } from "@/lib/store";
 import { DEFAULT_BRAND_NAME, DEFAULT_TAGLINE, OG_IMAGE_FALLBACK, siteUrl } from "@/lib/brand-defaults";
 
 /** Global metadata is settings-driven: brand name, tagline, OG image, favicon, GSC verification. */
+/**
+ * GLOBAL RULE 4 / ENGINE_SPEC §17.1: brand settings must never bake into
+ * static HTML at build time. Route-segment revalidation keeps prerendered
+ * pages fresh (metadata + server-rendered brand) within 60s of an admin
+ * settings write — no redeploy needed. Client chrome (header/footer/hero)
+ * reads /api/public/settings live.
+ */
+export const revalidate = 60;
+
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getPublicSettings();
   const brandName = s?.brand_name?.trim() || DEFAULT_BRAND_NAME;

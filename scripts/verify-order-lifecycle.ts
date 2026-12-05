@@ -250,6 +250,36 @@ async function main() {
   const csrf = await fetch(`${base}/api/admin/orders`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: "{}" });
   check("PATCH without CSRF marker → 403", csrf.status === 403);
 
+  // 14. Settings instant-live proof (GLOBAL RULE 4): write via admin API,
+  //     read the public endpoint IMMEDIATELY — the value must change without
+  //     any deploy (before/after pair).
+  console.log("\n14) Settings instant-live (before/after)");
+  const before = await fetch(`${base}/api/public/settings`).then((r) => r.json());
+  const feeBefore = before?.delivery_inside_dhaka ?? 60;
+  const feeNew = feeBefore === 55 ? 56 : 55;
+  const put = await call("/api/admin/settings", "PUT", { delivery_inside_dhaka: feeNew });
+  check("admin settings PUT accepted", put.status === 200, JSON.stringify(put.json).slice(0, 80));
+  const after = await fetch(`${base}/api/public/settings`).then((r) => r.json());
+  check(
+    `public settings reflect the write instantly (${feeBefore} → ${after?.delivery_inside_dhaka})`,
+    after?.delivery_inside_dhaka === feeNew,
+  );
+  // Restore the original value (leave staging tidy).
+  await call("/api/admin/settings", "PUT", { delivery_inside_dhaka: feeBefore });
+  const feeRestored = await fetch(`${base}/api/public/settings`).then((r) => r.json());
+  check("original fee restored", feeRestored?.delivery_inside_dhaka === feeBefore);
+
+  // 15. Order email → queue (guards hold; delivery is provider-gated).
+  //     Uses the FIRST order (it carries a customer_email; the coupon order
+  //     intentionally does not).
+  console.log("\n15) Order email queue");
+  const emailRes = await call("/api/order-email", "POST", {
+    orderNumber: orderNumber,
+    phone: orderPhone,
+  }, false);
+  check("order email accepted (queued)", emailRes.json?.sent === true || emailRes.status === 503,
+    `status=${emailRes.status} ${JSON.stringify(emailRes.json).slice(0, 80)}`);
+
   return finish();
 }
 

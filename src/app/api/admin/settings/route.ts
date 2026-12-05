@@ -5,6 +5,7 @@
  */
 import { getServerD1 } from "@/server/d1/client";
 import { d1SettingsRepository } from "@/server/repositories/d1/settings";
+import { bumpSettingsVersion } from "@/server/settings/service";
 import { hasApiHeader, jsonWithAuth, requireAdmin } from "@/server/auth/guard";
 import type { SettingsRow } from "@/server/repositories/types";
 
@@ -32,5 +33,6 @@ export async function PUT(req: Request): Promise<Response> {
     return jsonWithAuth({ error: "Invalid body.", code: "bad_request" }, { status: 400 });
   }
   await d1SettingsRepository(db).updateSettings(patch);
+  await bumpSettingsVersion(); // GLOBAL RULE 4: instant live
   return jsonWithAuth({ ok: true }, { status: 200 }, ctx);
 }

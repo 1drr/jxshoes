@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { bumpSettingsVersion } from "@/server/settings/service";
 import { requireAdminRoute } from "@/lib/auth";
 import { getD1, invalidateBrandSettingsCache } from "@/lib/d1";
 import {
@@ -85,6 +86,7 @@ export async function PUT(req: Request) {
       .run();
 
     invalidateBrandSettingsCache();
+    await bumpSettingsVersion(); // GLOBAL RULE 4: settings go live instantly
     return NextResponse.json({ ok: true, settings: merged });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });
