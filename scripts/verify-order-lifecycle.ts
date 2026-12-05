@@ -16,11 +16,13 @@
  * (local file /tmp/bootstrap-token.txt by default). Nothing is sent to
  * real people: no email/SMS provider is configured on staging.
  */
+/* eslint-disable @typescript-eslint/no-explicit-any -- dev verification script */
+import { readFileSync } from "node:fs";
+
 const base = process.argv[2] ?? "https://jxshoes-staging.standby-app.workers.dev";
-const fs = require("node:fs");
 let bootstrapToken = process.argv[3] ?? "";
 try {
-  bootstrapToken = bootstrapToken || fs.readFileSync("/tmp/bootstrap-token.txt", "utf8").trim();
+  bootstrapToken = bootstrapToken || readFileSync("/tmp/bootstrap-token.txt", "utf8").trim();
 } catch {}
 
 const API = { "X-JxShoes-Api": "1", "Content-Type": "application/json" };
@@ -212,7 +214,7 @@ async function main() {
     items: [{ product_id: productId2, quantity: 1, size: "40", color: "Black" }],
   }, false);
   check("order with coupon placed", placeCoupon.status === 201, JSON.stringify(placeCoupon.json).slice(0, 80));
-  const order2 = (await call("/api/admin/orders", "GET")).json.find((o) => o.order_number === placeCoupon.json?.orderNumber);
+  const order2 = ((await call("/api/admin/orders", "GET")).json ?? []).find((o) => o.order_number === placeCoupon.json?.orderNumber);
   check("discount applied (5000 - 500 + 120 delivery)", order2?.discount_amount === 500 && order2?.total === 4620 && order2?.coupon_code === couponCode,
     `disc=${order2?.discount_amount} total=${order2?.total}`);
   const reuse = await call("/api/coupons/check", "POST", { code: couponCode, subtotal: 5000 }, false);
