@@ -237,11 +237,13 @@ export function d1OrdersRepository(db: D1Database): OrdersRepository & {
         );
       }
       // 5c. Coupon guard + atomic redemption (over-redemption impossible).
+      //     Distinct guard table (coupon_ok) so a failed batch maps to a
+      //     precise reason code instead of a generic 500.
       if (couponRow) {
         stmts.push(
           db
             .prepare(
-              `INSERT INTO batch_guards (ok) VALUES (COALESCE((SELECT CASE WHEN active = 1 AND (usage_limit IS NULL OR used_count < usage_limit) AND (expires_at IS NULL OR expires_at > ?2) THEN 1 ELSE 0 END FROM coupons WHERE code = ?1), 0))`,
+              `INSERT INTO coupon_guards (coupon_ok) VALUES (COALESCE((SELECT CASE WHEN active = 1 AND (usage_limit IS NULL OR used_count < usage_limit) AND (expires_at IS NULL OR expires_at > ?2) THEN 1 ELSE 0 END FROM coupons WHERE code = ?1), 0))`,
             )
             .bind(couponRow.code, at),
         );
@@ -283,8 +285,26 @@ export function d1OrdersRepository(db: D1Database): OrdersRepository & {
       );
       // 5h. Guard cleanup (a failed batch rolled back anyway).
       stmts.push(db.prepare(`DELETE FROM batch_guards`));
+      stmts.push(db.prepare(`DELETE FROM coupon_guards`));
 
-      const results = await db.batch(stmts);
+      let results: Awaited<ReturnType<D1Database["batch"]>>;
+      try {
+        results = await db.batch(stmts);
+      } catch (e) {
+        const msg = String((e as Error)?.message ?? "");
+        if (msg.includes("coupon_ok")) {
+          // Redemption guard tripped (race between pre-check and commit).
+          throw new OrderEngineError("coupon_usage_limit", "This coupon was just used up. Please retry without it.");
+        }
+        if (msg.includes("CHECK constraint failed")) {
+          // Stock guard (ok = 1) tripped, or a table CHECK (qty/price).
+          throw new OrderEngineError("insufficient_stock", "Not enough stock for one or more items.");
+        }
+        if (msg.includes("orders.order_number")) {
+          throw new OrderEngineError("order_number_conflict", "Order number conflict — please retry.");
+        }
+        throw e;
+      }
 
       // 6. Defense in depth: every reservation UPDATE must have changed 1 row.
       const firstReservation = lineItems.length; // after `lineItems.length` guards
@@ -472,7 +492,16 @@ export function d1OrdersRepository(db: D1Database): OrdersRepository & {
         );
       }
       stmts.push(db.prepare(`DELETE FROM batch_guards`));
-      await db.batch(stmts);
+      try {
+        await db.batch(stmts);
+      } catch (e) {
+        const msg = String((e as Error)?.message ?? "");
+        if (msg.includes("CHECK constraint failed")) {
+          // Re-reserve guard: not enough stock to un-cancel this order.
+          throw new OrderEngineError("insufficient_stock", "Not enough stock to restore this order.");
+        }
+        throw e;
+      }
     },
 
     async getOrderForEmail(orderNumber: number, phone: string) {
