@@ -65,11 +65,25 @@ export async function getUserFromToken(token: string): Promise<SessionInfo | nul
 export type RouteGuard = { ok: true } | { ok: false; status: number; error: string };
 
 /**
- * requireAdminRoute — verifies a Bearer session AND the admin role.
- * Server-side only; every admin API route uses this single guard so the
- * authorization semantics stay identical when G2 swaps the backend.
+ * requireAdminRoute — verifies the session AND the admin role.
+ * G2: when the D1 binding exists this delegates to the cookie-aware guard
+ * (HttpOnly cookie first, Bearer header second, rotation applied by the
+ * caller when the context carries a Set-Cookie). Falls back to the
+ * repository path (Supabase baseline) otherwise.
  */
 export async function requireAdminRoute(req: Request): Promise<RouteGuard> {
+  if (typeof window === "undefined") {
+    try {
+      const { getServerD1 } = await import("@/server/d1/client");
+      if (getServerD1() != null) {
+        const { requireAdmin } = await import("@/server/auth/guard");
+        const ctx = await requireAdmin(req);
+        return ctx.ok ? { ok: true } : { ok: false, status: ctx.status, error: ctx.error };
+      }
+    } catch {
+      // fall through to the repository-based guard
+    }
+  }
   const token = bearerToken(req);
   if (!token) return { ok: false, status: 401, error: "Sign in required." };
   try {

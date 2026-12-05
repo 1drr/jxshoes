@@ -1,14 +1,18 @@
-import { NextResponse } from "next/server";
+/**
+ * /api/admin/users — team management (admin only, D1 users table).
+ * GET    → {users: TeamMember[]}
+ * POST   → invite a member (temp password, forced change on first sign-in)
+ * PATCH  → role change; refuses to demote the caller's own admin account
+ *          (ENGINE_SPEC §2.10 set_user_role semantics).
+ */
 import { z } from "zod";
-import { requireAdminRoute } from "@/lib/auth";
-import { getRepositories } from "@/server/repositories";
+import { getServerD1 } from "@/server/d1/client";
+import { d1UsersRepository, AuthError } from "@/server/repositories/d1/auth-users";
+import { hasApiHeader, jsonWithAuth, requireAdmin } from "@/server/auth/guard";
+import { revokeAllSessions } from "@/server/auth/session";
 
-// JxShoes v2 — Phase 4.4: team management API (admin-only).
-// GET    → auth users + their app role (moderator/user)
-// POST   → create a team member with a temp password (must change it later)
-// PATCH  → promote/demote via the admin-guarded set_user_role RPC
-
-type Guard = { ok: true } | { ok: false; status: number; error: string };
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 const createSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -22,61 +26,69 @@ const patchSchema = z.object({
   role: z.enum(["admin", "moderator", "user"]),
 });
 
-export async function GET(req: Request) {
-  const guard = await requireAdminRoute(req);
-  if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
-
+export async function GET(req: Request): Promise<Response> {
+  const ctx = await requireAdmin(req);
+  if (!ctx.ok || !ctx.session) return jsonWithAuth({ error: ctx.error }, { status: ctx.status });
+  const db = getServerD1();
+  if (!db) return jsonWithAuth({ error: "Backend unavailable." }, { status: 503 });
   try {
-    const users = await getRepositories().users.listTeam();
-    return NextResponse.json({ users });
+    const users = await d1UsersRepository(db).listTeam();
+    return jsonWithAuth({ users }, { status: 200 }, ctx);
   } catch (e) {
     console.error("[users] list failed:", e);
-    return NextResponse.json({ error: "Could not load team members." }, { status: 503 });
+    return jsonWithAuth({ error: "Could not load team members." }, { status: 503 });
   }
 }
 
-export async function POST(req: Request) {
-  const guard = await requireAdminRoute(req);
-  if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
-
+export async function POST(req: Request): Promise<Response> {
+  if (!hasApiHeader(req)) return jsonWithAuth({ error: "Missing API header." }, { status: 403 });
+  const ctx = await requireAdmin(req);
+  if (!ctx.ok || !ctx.session) return jsonWithAuth({ error: ctx.error }, { status: ctx.status });
+  const db = getServerD1();
+  if (!db) return jsonWithAuth({ error: "Backend unavailable." }, { status: 503 });
   const body = await req.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? "Invalid payload" },
-      { status: 400 },
-    );
+    return jsonWithAuth({ error: parsed.error.issues[0]?.message ?? "Invalid payload" }, { status: 400 });
   }
-
   try {
-    const user = await getRepositories().users.createTeamUser(
+    const user = await d1UsersRepository(db).createTeamUser(
       parsed.data.email,
       parsed.data.tempPassword,
       parsed.data.fullName,
       parsed.data.role,
     );
-    return NextResponse.json({ user: { id: user.id, email: user.email } });
+    return jsonWithAuth({ user: { id: user.id, email: user.email } }, { status: 201 }, ctx);
   } catch (e) {
+    if (e instanceof AuthError) return jsonWithAuth({ error: e.message }, { status: e.status });
     console.error("[users] create failed:", e);
-    return NextResponse.json({ error: "Could not create team member." }, { status: 503 });
+    return jsonWithAuth({ error: "Could not create team member." }, { status: 503 });
   }
 }
 
-export async function PATCH(req: Request) {
-  const guard = await requireAdminRoute(req);
-  if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
-
+export async function PATCH(req: Request): Promise<Response> {
+  if (!hasApiHeader(req)) return jsonWithAuth({ error: "Missing API header." }, { status: 403 });
+  const ctx = await requireAdmin(req);
+  if (!ctx.ok || !ctx.session) return jsonWithAuth({ error: ctx.error }, { status: ctx.status });
+  const db = getServerD1();
+  if (!db) return jsonWithAuth({ error: "Backend unavailable." }, { status: 503 });
   const body = await req.json().catch(() => null);
   const parsed = patchSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
-  }
+  if (!parsed.success) return jsonWithAuth({ error: "Invalid payload" }, { status: 400 });
 
+  // Self-demote guard (ENGINE_SPEC §2.10).
+  if (parsed.data.userId === ctx.session.userId && parsed.data.role !== "admin") {
+    return jsonWithAuth({ error: "You cannot demote your own admin account." }, { status: 409 });
+  }
+  // Demoting another admin revokes their sessions immediately.
+  if (parsed.data.role === "user" || parsed.data.role === "moderator") {
+    await revokeAllSessions(db, parsed.data.userId).catch(() => undefined);
+  }
   try {
-    await getRepositories().users.setUserRole(parsed.data.userId, parsed.data.role);
-    return NextResponse.json({ ok: true });
+    await d1UsersRepository(db).setUserRole(parsed.data.userId, parsed.data.role);
+    return jsonWithAuth({ ok: true }, { status: 200 }, ctx);
   } catch (e) {
     console.error("[users] role change failed:", e);
-    return NextResponse.json({ error: "Could not change role." }, { status: 503 });
+    return jsonWithAuth({ error: "Could not change role." }, { status: 503 });
   }
 }
