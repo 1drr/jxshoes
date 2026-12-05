@@ -64,6 +64,10 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ sent: r.sent });
   } catch (error) {
+    if (error instanceof Error && error.name === "MailNotConfiguredError") {
+      // Clean 503 — mirrors the SMS route's "key absent" behavior.
+      return NextResponse.json({ sent: false, error: "email_not_configured" }, { status: 503 });
+    }
     console.error("Order email error:", error);
     return NextResponse.json({ sent: false }, { status: 500 });
   }

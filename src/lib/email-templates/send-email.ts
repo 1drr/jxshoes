@@ -1,23 +1,79 @@
 import * as React from 'react'
 import { render } from '@react-email/render'
-import { EmailAPIError, sendLovableEmail } from '@lovable.dev/email-js'
 import { TEMPLATES } from './registry'
 import { DEFAULT_BRAND_NAME, siteUrl } from '@/lib/brand-defaults'
 
-// Server-only: reads LOVABLE_API_KEY. Never import from client components.
+// Server-only module. Never import from client components.
+//
+// Provider-agnostic email transport. The managed mail API the engine was
+// scaffolded with has been removed along with its dependency; the replacement
+// provider (Cloudflare Email Sending vs an external SMTP/API provider) is an
+// open owner decision tracked in docs/agent/OWNER_INPUTS.md — G2 wires the
+// real provider here behind the same MailTransport interface.
+//
+// Until a provider is configured, sending fails fast with a clean
+// MailNotConfiguredError that calling routes translate into a 503 response,
+// mirroring the SMS route's "key absent" behavior. A "log" transport is
+// available for local development (MAIL_TRANSPORT=log): it renders the
+// template and records it to the server log without any network I/O.
 
-// Configuration baked in at scaffold time
-const SITE_NAME = DEFAULT_BRAND_NAME
-// SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
-// It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = `notify.${siteUrl().replace(/^https?:\/\//, '')}`
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = siteUrl().replace(/^https?:\/\//, '')
+export class MailNotConfiguredError extends Error {
+  constructor() {
+    super('Email delivery is not configured (no mail transport provider).')
+    this.name = 'MailNotConfiguredError'
+  }
+}
 
 export type SendTemplateEmailResult =
   | { sent: true }
   | { sent: false; reason: 'recipient_suppressed' }
+
+interface OutboundEmail {
+  to: string
+  fromName: string
+  fromAddress: string
+  subject: string
+  html: string
+  text: string
+  label: string
+  idempotencyKey: string
+  replyTo?: string
+}
+
+interface MailTransport {
+  send(email: OutboundEmail): Promise<SendTemplateEmailResult>
+}
+
+const FROM_NAME = DEFAULT_BRAND_NAME
+const FROM_ADDRESS = `noreply@${siteUrl().replace(/^https?:\/\//, '')}`
+
+/** No provider configured: every send fails fast with a clean error. */
+class NotConfiguredTransport implements MailTransport {
+  async send(): Promise<SendTemplateEmailResult> {
+    throw new MailNotConfiguredError()
+  }
+}
+
+/** Local development transport: renders the email and logs it, no I/O. */
+class LogTransport implements MailTransport {
+  async send(email: OutboundEmail): Promise<SendTemplateEmailResult> {
+    console.info(
+      `[mail:log] "${email.subject}" → ${email.to} (${email.label}, key ${email.idempotencyKey}, ${email.html.length} bytes html)`
+    )
+    return { sent: true }
+  }
+}
+
+function createTransport(): MailTransport {
+  switch (process.env['MAIL_TRANSPORT']) {
+    case 'log':
+      return new LogTransport()
+    // G2: add real providers here (Cloudflare Email Sending / external API),
+    // selected via env, each implementing MailTransport.
+    default:
+      return new NotConfiguredTransport()
+  }
+}
 
 export interface SendTemplateEmailOptions {
   templateData?: Record<string, any>
@@ -27,22 +83,16 @@ export interface SendTemplateEmailOptions {
 }
 
 /**
- * Renders a registered template and sends it through Lovable's managed email
- * API. Suppression, retries, and rate limits are enforced by Lovable
- * server-side. A suppressed recipient is an expected outcome
- * ({ sent: false }); any other failure throws — EmailAPIError exposes
- * .code and .status for branching.
+ * Renders a registered template and hands it to the configured transport.
+ * A suppressed recipient is an expected outcome ({ sent: false }); a missing
+ * provider throws MailNotConfiguredError; any other transport failure
+ * propagates to the caller.
  */
 export async function sendTemplateEmail(
   templateName: string,
   to: string,
   options: SendTemplateEmailOptions = {}
 ): Promise<SendTemplateEmailResult> {
-  const apiKey = process.env['LOVABLE_API_KEY']
-  if (!apiKey) {
-    throw new Error('LOVABLE_API_KEY is not configured')
-  }
-
   const template = TEMPLATES[templateName]
   if (!template) {
     throw new Error(
@@ -66,28 +116,15 @@ export async function sendTemplateEmail(
       ? template.subject(templateData)
       : template.subject
 
-  try {
-    await sendLovableEmail(
-      {
-        to: recipient,
-        from: { name: SITE_NAME, address: `noreply@${FROM_DOMAIN}` },
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: 'transactional',
-        label: templateName,
-        idempotency_key: options.idempotencyKey || crypto.randomUUID(),
-        ...(options.replyTo ? { reply_to: options.replyTo } : {}),
-      },
-      { apiKey, sendUrl: process.env['LOVABLE_SEND_URL'] }
-    )
-  } catch (error) {
-    if (error instanceof EmailAPIError && error.code === 'recipient_suppressed') {
-      return { sent: false, reason: 'recipient_suppressed' }
-    }
-    throw error
-  }
-
-  return { sent: true }
+  return createTransport().send({
+    to: recipient,
+    fromName: FROM_NAME,
+    fromAddress: FROM_ADDRESS,
+    subject,
+    html,
+    text,
+    label: templateName,
+    idempotencyKey: options.idempotencyKey || crypto.randomUUID(),
+    ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+  })
 }
