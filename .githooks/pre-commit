@@ -1,0 +1,14 @@
+#!/usr/bin/env sh
+# Pre-commit hook — blocks commits that introduce secrets.
+# Runs gitleaks (full rule set) when installed; otherwise falls back to the
+# curated pattern scanner in scripts/secret-scan.mjs.
+# Install once per clone: `git config core.hooksPath .githooks`
+# (npm install runs scripts/setup-hooks.mjs automatically.)
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact -v
+  exit $?
+fi
+
+node scripts/secret-scan.mjs --staged
+exit $?

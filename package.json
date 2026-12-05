@@ -8,7 +8,11 @@
     "build:worker": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion",
     "deploy:worker": "opennextjs-cloudflare deploy",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "release": "node scripts/release.ts",
+    "prepare": "node scripts/setup-hooks.mjs || true"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -76,6 +80,7 @@
     "eslint-config-next": "^16.4.2",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.71.2",
+    "vitest": "^5.1.2",
     "wrangler": "^4.151.1"
   },
   "description": "JxShoes \u2014 Bangladeshi online shoe store on a 100% Cloudflare stack (Workers + D1 + R2)"

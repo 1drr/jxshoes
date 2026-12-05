@@ -1,6 +1,5 @@
-// Vault crypto tests — run ONLY this file: `bun test src/test/vault-crypto.test.ts`
-// (the repo has known-dead legacy tests elsewhere; never run the full suite).
-import { beforeAll, describe, expect, it } from "bun:test";
+// Vault crypto tests.
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   COURIER_FIELDS,
   PAYMENT_FIELDS,
