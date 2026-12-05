@@ -21,9 +21,12 @@ export class LiveVisitors {
     return this.state.getWebSockets().length;
   }
 
-  broadcast() {
-    const payload = JSON.stringify({ type: "count", count: this.count() });
-    for (const ws of this.state.getWebSockets()) {
+  broadcast(exclude?: unknown) {
+    // A socket inside its own webSocketClose is still returned by
+    // getWebSockets() — exclude it so disconnects recount correctly.
+    const sockets = this.state.getWebSockets().filter((ws) => ws !== exclude);
+    const payload = JSON.stringify({ type: "count", count: sockets.length });
+    for (const ws of sockets) {
       try {
         ws.send(payload);
       } catch {
@@ -63,12 +66,12 @@ export class LiveVisitors {
     // open/close, so messages need no handling.
   }
 
-  async webSocketClose() {
-    this.broadcast();
+  async webSocketClose(ws) {
+    this.broadcast(ws);
   }
 
-  async webSocketError() {
-    this.broadcast();
+  async webSocketError(ws) {
+    this.broadcast(ws);
   }
 
   async alarm() {
