@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Category, Product } from "./store";
 import type { Json } from "@/integrations/supabase/types";
 
-// MEGHRO v2 — Phase 2.4: catalog query layer.
+// JxShoes v2 — Phase 2.4: catalog query layer.
 // A product's full category membership = products.category_id (primary)
 // ∪ product_categories rows (additional). Every category-scoped read in the
 // storefront/admin should go through the helpers below so multi-category

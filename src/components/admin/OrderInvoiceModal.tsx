@@ -6,6 +6,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { taka, settingsQuery, type Product } from "@/lib/store";
+import {
+  DEFAULT_BRAND_NAME,
+  DEFAULT_CONTACT_EMAIL,
+  DEFAULT_HOTLINE,
+  DEFAULT_TAGLINE,
+  siteUrl,
+} from "@/lib/brand-defaults";
 
 export interface InvoiceOrder {
   id: string;
@@ -47,12 +54,20 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
 
   // Admin-side settings read — brand block, contact line & signature come from the panel.
   const { data: settings } = useQuery(settingsQuery);
-  const brandName = settings?.brand_name?.trim() || "MEGHRO";
-  const brandLine = settings?.tagline?.trim() || "Everyday Comfort Clothing · Dhaka, Bangladesh";
-  const invoiceAddress = settings?.shop_address?.trim() || "House 42, Road 11, Banani, Dhaka-1213";
-  const hotline = settings?.hotline_phone?.trim() || "+880 1884-445550";
-  const contactEmail = settings?.contact_email?.trim() || "meghro@gmail.com";
+  const brandName = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
+  const brandLine = settings?.tagline?.trim() || DEFAULT_TAGLINE;
+  const invoiceAddress = settings?.shop_address?.trim() || "";
+  const hotline = settings?.hotline_phone?.trim() || DEFAULT_HOTLINE;
+  const contactEmail = settings?.contact_email?.trim() || DEFAULT_CONTACT_EMAIL;
   const signatureUrl = settings?.invoice_signature_url?.trim() || "";
+  const siteDomain = siteUrl().replace(/^https?:\/\//, "");
+  const contactLine = [
+    invoiceAddress,
+    hotline ? `Helpline: ${hotline}` : "",
+    contactEmail,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   if (!order) return null;
 
@@ -101,7 +116,7 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
                 <div>
                   <div className="flex items-center gap-3">
                     <img
-                      src={settings?.logo_url?.trim() || "/brand/logo-meghro-wide-dark.png"}
+                      src={settings?.logo_url?.trim() || "/brand/logo-wide-dark.png"}
                       alt={brandName}
                       className="h-12 w-auto object-contain"
                       onError={(e) => {
@@ -115,9 +130,9 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
                   <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80">
                     {brandLine}
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5">
-                    {invoiceAddress} · Helpline: {hotline} · {contactEmail}
-                  </p>
+                  {contactLine && (
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{contactLine}</p>
+                  )}
                 </div>
 
                 <div className="sm:text-right">
@@ -189,7 +204,7 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
                   <div className="mt-4 pt-3 border-t sm:border-t-0 sm:pt-0">
                     <p className="text-[11px] text-muted-foreground">Order Tracking Code:</p>
                     <p className="font-mono text-sm font-bold tracking-widest text-primary">
-                      MEGHRO-{order.order_number}
+                      {`${brandName}-${order.order_number}`}
                     </p>
                   </div>
                 </div>
@@ -252,7 +267,7 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
                   <ul className="list-inside list-disc space-y-1 text-[11px] leading-relaxed">
                     <li>Inspect the sealed packaging before paying the delivery rider.</li>
                     <li>
-                      <strong>3-Day Size Exchange:</strong> Contact {hotline} with this invoice if the size requires doorstep replacement.
+                      <strong>3-Day Size Exchange:</strong> Contact {hotline || "our support team"} with this invoice if the size requires doorstep replacement.
                     </li>
                     <li>Items must remain unwashed with original hangtags intact.</li>
                   </ul>
@@ -296,7 +311,7 @@ export function OrderInvoiceModal({ open, onOpenChange, order }: OrderInvoiceMod
                     THANK YOU FOR SHOPPING WITH {brandName.toUpperCase()}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Visit us at www.meghro.com · #WearTheCalm
+                    Visit us at {siteDomain}
                   </p>
                 </div>
 

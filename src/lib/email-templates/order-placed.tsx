@@ -1,6 +1,7 @@
 import React from 'react'
 import { Body, Container, Head, Heading, Hr, Html, Preview, Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
+import { DEFAULT_BRAND_NAME, siteUrl } from '@/lib/brand-defaults'
 
 interface Item { name: string; size?: string | null; quantity: number; price: number }
 interface Props {
@@ -18,10 +19,10 @@ const tk = (n?: number) => `BDT ${Number(n ?? 0).toLocaleString('en-US')}`
 const OrderPlaced = ({ name, orderNumber, items = [], subtotal, delivery, total, address }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>{`Your MEGHRO order #${orderNumber ?? ''} has been received`}</Preview>
+    <Preview>{`Your ${DEFAULT_BRAND_NAME} order #${orderNumber ?? ''} has been received`}</Preview>
     <Body style={main}>
       <Container style={container}>
-        <Text style={brand}>MEGHRO</Text>
+        <Text style={brand}>{DEFAULT_BRAND_NAME}</Text>
         <Heading style={h1}>Thanks for your order{name ? `, ${name}` : ''}!</Heading>
         <Text style={text}>We received order <b>#{orderNumber}</b>. Pay the delivery charge by bKash; the rest is cash on delivery. We'll confirm once the payment is verified.</Text>
         <Section style={box}>
@@ -34,7 +35,7 @@ const OrderPlaced = ({ name, orderNumber, items = [], subtotal, delivery, total,
           <Text style={{ ...row, fontWeight: 700 }}>Total: {tk(total)}</Text>
         </Section>
         {address ? <Text style={text}>Delivering to: {address}</Text> : null}
-        <Text style={muted}>Track your order anytime at meghro.com/track-order with your order number and phone.</Text>
+        <Text style={muted}>Track your order anytime at {siteUrl('track-order')} with your order number and phone.</Text>
       </Container>
     </Body>
   </Html>
@@ -42,7 +43,7 @@ const OrderPlaced = ({ name, orderNumber, items = [], subtotal, delivery, total,
 
 export const template = {
   component: OrderPlaced,
-  subject: (d: Record<string, any>) => `MEGHRO order #${d['orderNumber'] ?? ''} received`,
+  subject: (d: Record<string, any>) => `${DEFAULT_BRAND_NAME} order #${d['orderNumber'] ?? ''} received`,
   displayName: 'Order placed',
   previewData: { name: 'Rahim', orderNumber: 1007, items: [{ name: 'Deep Teal Classic Tee', size: 'L', quantity: 2, price: 650 }], subtotal: 1300, delivery: 60, total: 1360, address: 'Mirpur, Dhaka' },
 } satisfies TemplateEntry

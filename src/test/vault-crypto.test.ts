@@ -141,7 +141,7 @@ describe("master PIN hashing (PBKDF2-SHA256)", () => {
     const saltA = await generatePinSalt();
     const saltB = await generatePinSalt();
     expect(saltA).not.toBe(saltB);
-    expect(await hashPin("meghro", saltA)).not.toBe(await hashPin("meghro", saltB));
+    expect(await hashPin("jxshoes", saltA)).not.toBe(await hashPin("jxshoes", saltB));
   });
 });
 

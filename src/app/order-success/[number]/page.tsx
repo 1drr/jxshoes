@@ -5,6 +5,9 @@ import Link from "next/link";
 import { CheckCircle2, PackageCheck, Truck, ShieldCheck, ArrowRight, MessageCircle } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
+import { publicSettingsQuery } from "@/lib/store";
+import { useQuery } from "@tanstack/react-query";
 
 export default function OrderSuccessPage({
   params,
@@ -12,6 +15,8 @@ export default function OrderSuccessPage({
   params: Promise<{ number: string }>;
 }) {
   const { number } = use(params);
+  const { data: settings } = useQuery(publicSettingsQuery);
+  const whatsapp = settings?.whatsapp_number?.trim().replace(/[^\d]/g, "") || "";
 
   return (
     <StoreLayout>
@@ -24,7 +29,7 @@ export default function OrderSuccessPage({
           Order Confirmed
         </p>
         <h1 className="mt-2 font-display text-4xl font-extrabold uppercase text-primary md:text-5xl">
-          Thank you for choosing MEGHRO
+          Thank you for choosing {DEFAULT_BRAND_NAME}
         </h1>
         <p className="mt-3 text-sm text-foreground/80 md:text-base">
           Your order has been recorded successfully. Our fulfillment team is preparing your package.
@@ -93,11 +98,17 @@ export default function OrderSuccessPage({
             <Link href="/track-order">Track This Order</Link>
           </Button>
 
-          <Button asChild size="lg" variant="secondary" className="uppercase tracking-wider">
-            <a href="https://wa.me/8801884445550" target="_blank" rel="noreferrer">
-              <MessageCircle className="mr-2 size-4" /> WhatsApp Support
-            </a>
-          </Button>
+          {whatsapp ? (
+            <Button asChild size="lg" variant="secondary" className="uppercase tracking-wider">
+              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">
+                <MessageCircle className="mr-2 size-4" /> WhatsApp Support
+              </a>
+            </Button>
+          ) : (
+            <Button asChild size="lg" variant="secondary" className="uppercase tracking-wider">
+              <Link href="/contact">Contact Support</Link>
+            </Button>
+          )}
         </div>
       </div>
     </StoreLayout>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export const metadata: Metadata = {
   title: "Contact & Customer Care",
-  description: "Reach MEGHRO support by phone, WhatsApp, email or visit our Dhaka studio.",
+  description: `Reach ${DEFAULT_BRAND_NAME} support by phone, WhatsApp, email or visit our Dhaka studio.`,
   alternates: { canonical: "/contact" },
 };
 

@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { siteUrl } from "@/lib/brand-defaults";
 import { toast } from "sonner";
 
 /* ------------------------------------------------------------------ */
@@ -81,7 +82,7 @@ const PAYMENT_GATEWAYS: PaymentGateway[] = [
 /** Client mirror of the server-side masked-field set (vault.server.ts). */
 const MASKED_FIELDS = new Set(["appKey", "appSecret"]);
 const KEEP_HINT = "Leave blank to keep current";
-const UNLOCK_TOKEN_KEY = "meghro_vault_unlock_token";
+const UNLOCK_TOKEN_KEY = "jxshoes_vault_unlock_token";
 const FALLBACK_VAULT_MSG = "Vault key not configured on this server";
 
 interface ScopeState {
@@ -542,7 +543,7 @@ export default function AdminPaymentsPage() {
                   ? KEEP_HINT
                   : field === "username"
                     ? "Enter MFS username or account number..."
-                    : "https://meghro.com/api/payments/callback";
+                    : siteUrl("api/payments/callback");
                 return (
                   <div key={field}>
                     <Label>{label}</Label>

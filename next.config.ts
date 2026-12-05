@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-// Gives `next dev` the same Cloudflare bindings as production (D1 "meghro-ops",
+// Gives `next dev` the same Cloudflare bindings as production (the ops D1 binding,
 // Workers AI) through a local miniflare proxy. Dev-only: running it during a
 // production build makes `next build` spawn a wrangler remote proxy, which
 // fails on accounts without a workers.dev subdomain.

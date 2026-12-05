@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useCart } from "@/lib/cart";
 import { categoriesQuery, logoSrc, publicSettingsQuery } from "@/lib/store";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 // Fallback while categories load (or if the query fails) — the live nav is
 // DB-driven so admin-created/renamed categories never produce dead links.
@@ -42,7 +43,7 @@ export function SiteHeader() {
     ...STATIC_NAV.slice(1),
   ];
 
-  const brandName = settings?.brand_name?.trim() || "MEGHRO";
+  const brandName = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
   const logo = logoSrc(settings);
   const [failedLogoSrc, setFailedLogoSrc] = useState<string | null>(null);
   const showLogoImage = logo && failedLogoSrc !== logo;

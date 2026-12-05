@@ -100,7 +100,7 @@ export async function GET(req: Request) {
   }
 
   const db = getD1();
-  if (!db) return unavailable("D1 database (meghro-ops) is not bound on this server.");
+  if (!db) return unavailable("The ops D1 database is not bound on this server.");
 
   try {
     return NextResponse.json(await readScopeMasked(db, scope, whitelist));
@@ -123,7 +123,7 @@ export async function PUT(req: Request) {
   if (!guard.ok) return NextResponse.json({ error: guard.error }, { status: guard.status });
 
   const db = getD1();
-  if (!db) return unavailable("D1 database (meghro-ops) is not bound on this server.");
+  if (!db) return unavailable("The ops D1 database is not bound on this server.");
 
   let body: { scope?: unknown; fields?: unknown; unlockToken?: unknown };
   try {

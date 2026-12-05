@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Cookie, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const CONSENT_STORAGE_KEY = "meghro_cookie_consent";
+const CONSENT_STORAGE_KEY = "jxshoes_cookie_consent";
 
 export function CookieConsent() {
   const [mounted, setMounted] = useState(false);
@@ -70,7 +70,7 @@ export function CookieConsent() {
               We respect your privacy
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              MEGHRO uses essential cookies to power your cart and anonymous analytics to improve your experience. Read our{" "}
+              We use essential cookies to power your cart and anonymous analytics to improve your experience. Read our{" "}
               <Link
                 href="/cookies"
                 className="font-medium text-primary underline underline-offset-2 hover:opacity-80"

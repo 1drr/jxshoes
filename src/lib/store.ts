@@ -1,6 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import {
+  DEFAULT_SOCIAL_USERNAMES as BRAND_DEFAULT_SOCIALS,
+  LOGO_FALLBACK,
+} from "@/lib/brand-defaults";
 
 export type Product = Database["public"]["Tables"]["products"]["Row"];
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
@@ -82,30 +86,27 @@ export type PublicStoreSettings =
   Database["public"]["Functions"]["public_store_settings"]["Returns"][number];
 
 /** Fallbacks used until the owner fills values in the admin panel (or RPC/migration lags). */
-export const DEFAULT_SOCIAL_USERNAMES = {
-  facebook_username: "meghro.bd",
-  instagram_username: "meghro.bd",
-  tiktok_username: "meghro.bd",
-} as const;
+export const DEFAULT_SOCIAL_USERNAMES = BRAND_DEFAULT_SOCIALS;
 
 const stripAt = (u: string) => u.trim().replace(/^@+/, "");
 const handle = (u: string | null | undefined) => (u && u.trim() ? stripAt(u) : "");
 
-/** Build profile URLs from panel usernames. Defaults to @meghro.bd per brand identity. */
+/** Build profile URLs from panel usernames; entries without a username are null
+ *  (no invented defaults) so the footer hides them. */
 export const socialUrls = (s: Partial<PublicStoreSettings> | null | undefined) => {
   const fb = handle(s?.facebook_username) || DEFAULT_SOCIAL_USERNAMES.facebook_username;
   const ig = handle(s?.instagram_username) || DEFAULT_SOCIAL_USERNAMES.instagram_username;
   const tt = handle(s?.tiktok_username) || DEFAULT_SOCIAL_USERNAMES.tiktok_username;
   return {
-    facebook: `https://facebook.com/${fb}`,
-    instagram: `https://instagram.com/${ig}`,
-    tiktok: `https://tiktok.com/@${tt}`,
+    facebook: fb ? `https://facebook.com/${fb}` : null,
+    instagram: ig ? `https://instagram.com/${ig}` : null,
+    tiktok: tt ? `https://tiktok.com/@${tt}` : null,
   };
 };
 
 /** Site logo with graceful fallback chain: panel logo → bundled wordmark PNG → null (text wordmark). */
 export const logoSrc = (s: Partial<PublicStoreSettings> | null | undefined) =>
-  s?.logo_url?.trim() || "/brand/logo-meghro-wide.png";
+  s?.logo_url?.trim() || LOGO_FALLBACK;
 
 /** Cache-busted favicon URL so panel swaps show up without CDN staleness. */
 export const faviconSrc = (s: Partial<PublicStoreSettings> | null | undefined, bumpedAt?: string) => {

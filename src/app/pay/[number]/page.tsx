@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { taka } from "@/lib/store";
 
-const PAY_PHONE_KEY = "meghro-pay-phone";
+const PAY_PHONE_KEY = "jxshoes-pay-phone";
 type Info = { delivery_charge: number; payment_status: string; bkash_number: string };
 
 export default function PayPage({

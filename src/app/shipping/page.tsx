@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Truck, ShieldCheck, Clock, MapPin, AlertCircle, ArrowRight, Phone, RefreshCcw } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "Shipping & Delivery Policy — MEGHRO",
+  title: `Shipping & Delivery Policy — ${DEFAULT_BRAND_NAME}`,
   description: "Comprehensive nationwide delivery timelines, charges, and process across all 64 districts in Bangladesh.",
 };
 
@@ -83,7 +84,7 @@ export default function ShippingPolicyPage() {
             </div>
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-foreground/80 md:text-base">
               <p>
-                MEGHRO delivers to all 64 administrative districts in Bangladesh. We partner with premier
+                {DEFAULT_BRAND_NAME} delivers to all 64 administrative districts in Bangladesh. We partner with premier
                 logistics networks including <strong>Steadfast Courier</strong>, <strong>Pathao</strong>, and <strong>RedX</strong> to ensure consistent tracking and timely handoffs.
               </p>
               <ul className="list-inside list-disc space-y-2 text-muted-foreground">
@@ -163,7 +164,7 @@ export default function ShippingPolicyPage() {
             </div>
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-foreground/80 md:text-base">
               <p>
-                If the size you ordered doesn&apos;t fit as expected, don&apos;t worry! MEGHRO provides an effortless <strong>3-Day Size Exchange Guarantee</strong>.
+                If the size you ordered doesn&apos;t fit as expected, don&apos;t worry! {DEFAULT_BRAND_NAME} provides an effortless <strong>3-Day Size Exchange Guarantee</strong>.
               </p>
               <p>
                 Simply reach out via WhatsApp or phone with your order number. We will dispatch the replacement size and arrange for the courier to swap the item at your doorstep. Review our complete <Link href="/returns" className="font-semibold text-primary underline">Return &amp; Exchange Policy</Link> for details.

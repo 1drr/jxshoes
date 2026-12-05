@@ -1,6 +1,6 @@
 // Minimal ambient Cloudflare Workers typings for the D1 binding.
 // The repo does not ship @cloudflare/workers-types; these interfaces cover the
-// surface MEGHRO uses (src/lib/d1.ts). If the real package is added later,
+// surface JxShoes uses (src/lib/d1.ts). If the real package is added later,
 // delete this file to avoid duplicate global declarations.
 
 interface D1Meta {
@@ -33,7 +33,7 @@ interface D1Database {
 }
 
 // Workers AI binding (wrangler.jsonc → "ai": {"binding": "AI"}).
-// Only the response shape MEGHRO consumes is typed; full SDK types can replace
+// Only the response shape JxShoes consumes is typed; full SDK types can replace
 // this if @cloudflare/workers-types is ever adopted.
 interface WorkersAiUsage {
   prompt_tokens?: number;

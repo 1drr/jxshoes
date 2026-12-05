@@ -5,15 +5,16 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Facebook, Instagram, Music2, Phone, Mail } from "lucide-react";
 import { publicSettingsQuery, socialUrls, logoSrc } from "@/lib/store";
+import { DEFAULT_BRAND_NAME, DEFAULT_TAGLINE } from "@/lib/brand-defaults";
 
 export function SiteFooter() {
   const { data: settings } = useQuery(publicSettingsQuery);
   const [logoFailed, setLogoFailed] = useState(false);
 
-  const brandName = settings?.brand_name?.trim() || "MEGHRO";
-  const tagline = settings?.tagline?.trim() || "Everyday comfort clothing, made in Bangladesh.";
-  const hotline = settings?.hotline_phone?.trim() || "+880 1884-445550";
-  const email = settings?.contact_email?.trim() || "meghro@gmail.com";
+  const brandName = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
+  const tagline = settings?.tagline?.trim() || DEFAULT_TAGLINE;
+  const hotline = settings?.hotline_phone?.trim() || "";
+  const email = settings?.contact_email?.trim() || "";
   const socials = socialUrls(settings);
 
   return (
@@ -31,14 +32,20 @@ export function SiteFooter() {
             <div className="font-display text-4xl font-light tracking-[0.2em]">{brandName}</div>
           )}
           <p className="mt-3 text-sm opacity-75">{tagline}</p>
-          <div className="mt-5 space-y-1 text-xs opacity-70">
-            <p className="flex items-center gap-2">
-              <Phone className="size-3.5" /> {hotline}
-            </p>
-            <p className="flex items-center gap-2">
-              <Mail className="size-3.5" /> {email}
-            </p>
-          </div>
+          {(hotline || email) && (
+            <div className="mt-5 space-y-1 text-xs opacity-70">
+              {hotline && (
+                <p className="flex items-center gap-2">
+                  <Phone className="size-3.5" /> {hotline}
+                </p>
+              )}
+              {email && (
+                <p className="flex items-center gap-2">
+                  <Mail className="size-3.5" /> {email}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div>
@@ -47,10 +54,6 @@ export function SiteFooter() {
             <li><Link href="/shop" className="hover:underline">All Products</Link></li>
             <li><Link href="/shop?category=men" className="hover:underline">Men</Link></li>
             <li><Link href="/shop?category=women" className="hover:underline">Women</Link></li>
-            <li><Link href="/shop?category=unisex" className="hover:underline">Unisex</Link></li>
-            <li><Link href="/shop?category=polo" className="hover:underline">Polo</Link></li>
-            <li><Link href="/shop?category=henley" className="hover:underline">Henley</Link></li>
-            <li><Link href="/shop?category=t-shirts" className="hover:underline">T-Shirts</Link></li>
           </ul>
         </div>
 
@@ -71,23 +74,37 @@ export function SiteFooter() {
           </ul>
         </div>
 
-        <div>
-          <h4 className="mb-3 text-lg font-semibold">Follow us</h4>
-          <div className="flex gap-4">
-            <a href={socials.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:opacity-80">
-              <Facebook className="size-5" strokeWidth={1.5} />
-            </a>
-            <a href={socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:opacity-80">
-              <Instagram className="size-5" strokeWidth={1.5} />
-            </a>
-            <a href={socials.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="hover:opacity-80">
-              <Music2 className="size-5" strokeWidth={1.5} />
-            </a>
+        {socials.facebook || socials.instagram || socials.tiktok ? (
+          <div>
+            <h4 className="mb-3 text-lg font-semibold">Follow us</h4>
+            <div className="flex gap-4">
+              {socials.facebook && (
+                <a href={socials.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:opacity-80">
+                  <Facebook className="size-5" strokeWidth={1.5} />
+                </a>
+              )}
+              {socials.instagram && (
+                <a href={socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:opacity-80">
+                  <Instagram className="size-5" strokeWidth={1.5} />
+                </a>
+              )}
+              {socials.tiktok && (
+                <a href={socials.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="hover:opacity-80">
+                  <Music2 className="size-5" strokeWidth={1.5} />
+                </a>
+              )}
+            </div>
+            <p className="mt-4 text-xs opacity-70">
+              Nationwide Cash on Delivery with bKash advance delivery fee.
+            </p>
           </div>
-          <p className="mt-4 text-xs opacity-70">
-            Nationwide Cash on Delivery with bKash advance delivery fee.
-          </p>
-        </div>
+        ) : (
+          <div>
+            <p className="text-xs opacity-70">
+              Nationwide Cash on Delivery with bKash advance delivery fee.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-sidebar-border py-5 text-center text-xs opacity-60">

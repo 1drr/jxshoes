@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-// MEGHRO v2 — Phase 4.4: team management API (admin-only).
+// JxShoes v2 — Phase 4.4: team management API (admin-only).
 // GET    → auth users + their app role (moderator/user)
 // POST   → create a team member with a temp password (must change it later)
 // PATCH  → promote/demote via the admin-guarded set_user_role RPC

@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, ShieldCheck, HeartHandshake, Compass } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "About Us — MEGHRO",
-  description: "The story, craft, and philosophy behind MEGHRO everyday comfort clothing.",
+  title: `About Us — ${DEFAULT_BRAND_NAME}`,
+  description: `The story and philosophy behind ${DEFAULT_BRAND_NAME}, a Bangladeshi online shoe store.`,
 };
 
 export default function AboutPage() {
@@ -18,11 +19,11 @@ export default function AboutPage() {
             Our Story & Craft
           </p>
           <h1 className="mt-4 font-display text-5xl font-extrabold uppercase leading-none tracking-tight text-primary md:text-7xl">
-            Wear The Calm
+            Everyday Shoes, Honest Prices
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-foreground/80 md:text-lg">
-            MEGHRO was founded in Dhaka with a singular vision: to craft pure, honest cotton clothing
-            tailored specifically for Bangladesh’s tropical climate and everyday urban rhythm.
+            {DEFAULT_BRAND_NAME} is a Bangladeshi online shoe store — straightforward shopping,
+            honest product pages, and nationwide delivery built for the country&apos;s everyday rhythm.
           </p>
         </div>
       </section>
@@ -35,21 +36,19 @@ export default function AboutPage() {
               The Genesis
             </span>
             <h2 className="mt-2 text-3xl font-bold uppercase leading-tight md:text-4xl">
-              Why We Started MEGHRO
+              Why We Started {DEFAULT_BRAND_NAME}
             </h2>
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-foreground/80 md:text-base">
               <p>
-                In a country known as the apparel manufacturing capital of the world, we realized
-                local shoppers were often left choosing between overpriced international fast-fashion or
-                low-grade synthetic fabrics that feel stiff and uncomfortable in Dhaka&apos;s heat.
+                Footwear shopping in Bangladesh often means choosing between overpriced imports and
+                inconsistent quality. We wanted a simpler, more dependable option for everyday shoppers.
               </p>
               <p>
-                We wanted something quieter, calmer, and genuinely superior. We returned to the
-                fundamentals: 100% combed cotton yarns, breathability, timeless silhouettes, and fair,
-                honest pricing without inflated retail margins.
+                We went back to the fundamentals: clear product pages, honest sizing information,
+                and fair pricing without inflated retail margins.
               </p>
               <p>
-                Every stitch, rib knit collar, and seam is carefully engineered so you feel at ease
+                Every pair we list is chosen with everyday wear in mind, so you feel at ease
                 whether commuting across town, working at your desk, or spending a slow weekend with loved ones.
               </p>
             </div>
@@ -65,7 +64,7 @@ export default function AboutPage() {
           <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-muted shadow-sm">
             <img
               src="/images/cat-men.jpg"
-              alt="MEGHRO Everyday Cotton Apparel"
+              alt={`${DEFAULT_BRAND_NAME} footwear`}
               className="size-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
@@ -89,7 +88,7 @@ export default function AboutPage() {
               Our Commitments
             </p>
             <h2 className="mt-2 text-3xl font-bold uppercase md:text-4xl">
-              The Three Meghro Pillars
+              The Three {DEFAULT_BRAND_NAME} Pillars
             </h2>
           </div>
 
@@ -98,10 +97,10 @@ export default function AboutPage() {
               <div className="flex size-12 items-center justify-center rounded-md bg-accent text-primary">
                 <Sparkles className="size-6" strokeWidth={1.5} />
               </div>
-              <h3 className="mt-6 text-xl font-bold uppercase">100% Combed Cotton</h3>
+              <h3 className="mt-6 text-xl font-bold uppercase">Nationwide Delivery</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                We use fine combed and ring-spun cotton yarns (180–240 GSM). Long-staple fibers remove
-                short impurities, resulting in an exceptionally smooth touch that resists pilling and breathes naturally.
+                From Dhaka to all 64 districts, orders travel through national courier partners with
+                cash on delivery at your door.
               </p>
             </div>
 
@@ -109,10 +108,10 @@ export default function AboutPage() {
               <div className="flex size-12 items-center justify-center rounded-md bg-accent text-primary">
                 <ShieldCheck className="size-6" strokeWidth={1.5} />
               </div>
-              <h3 className="mt-6 text-xl font-bold uppercase">Pre-Shrunk & Color-Fast</h3>
+              <h3 className="mt-6 text-xl font-bold uppercase">3-Day Size Exchange</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                All fabrics undergo bio-washing and controlled pre-shrinking. Your tees and polos will
-                maintain their precise fit and deep, vibrant shades wash after wash.
+                If the size doesn&apos;t fit, request an exchange within 3 days of delivery — the pair must be
+                unused and in its original condition, and our courier swaps it at your doorstep.
               </p>
             </div>
 
@@ -136,7 +135,7 @@ export default function AboutPage() {
           <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-muted shadow-sm order-2 md:order-1">
             <img
               src="/images/p-henley-mint.jpg"
-              alt="MEGHRO Henley Detail"
+              alt={`${DEFAULT_BRAND_NAME} product detail`}
               className="size-full object-cover"
             />
           </div>
@@ -150,19 +149,19 @@ export default function AboutPage() {
             </h2>
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-foreground/80 md:text-base">
               <p>
-                From the lycra-infused rib collars that resist curling to reinforced shoulder taping that prevents
-                sagging over time, every element in a MEGHRO garment has an architectural purpose.
+                From the materials to the construction, every pair we list is picked with durability and
+                everyday comfort in mind.
               </p>
               <p>
-                We inspect every batch to ensure consistent seam density, skin-friendly label-free necks, and
-                smooth hems that drape naturally over your waistline.
+                Every product page includes clear photos, size information, and honest descriptions, so
+                you know exactly what you are ordering before it arrives.
               </p>
             </div>
             <div className="mt-6 border-t pt-6">
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
-                  <p className="font-display text-3xl font-bold text-primary">100%</p>
-                  <p className="text-xs uppercase text-muted-foreground">Combed Cotton</p>
+                  <p className="font-display text-3xl font-bold text-primary">COD</p>
+                  <p className="text-xs uppercase text-muted-foreground">Cash on Delivery</p>
                 </div>
                 <div>
                   <p className="font-display text-3xl font-bold text-primary">64</p>
@@ -186,7 +185,7 @@ export default function AboutPage() {
               Experience Everyday Calm
             </h3>
             <p className="mt-2 text-sm text-primary-foreground/80">
-              Upgrade your daily wardrobe with breathable cotton essentials made for Dhaka.
+              Find your next pair — dependable footwear delivered across Bangladesh.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">

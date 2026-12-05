@@ -133,7 +133,7 @@ export function MediaGalleryModal({
                 </div>
                 <div>
                   <DialogTitle className="font-display text-2xl uppercase tracking-wider">
-                    Meghro Media Library
+                    JxShoes Media Library
                   </DialogTitle>
                   <p className="text-[11px] text-muted-foreground">
                     Select from catalog library or drop new photography ({filtered.length} total assets)

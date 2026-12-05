@@ -37,7 +37,7 @@ async function requireAdmin(req: Request): Promise<Guard> {
 
 function d1Unavailable() {
   return NextResponse.json(
-    { error: "D1 database (meghro-ops) is not bound on this server." },
+    { error: "The ops D1 database is not bound on this server." },
     { status: 503 },
   );
 }

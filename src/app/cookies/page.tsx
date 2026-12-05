@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { Cookie, ShieldCheck, CheckCircle2, Sliders, Database, EyeOff } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { DEFAULT_BRAND_NAME, DEFAULT_CONTACT_EMAIL, DEFAULT_HOTLINE } from "@/lib/brand-defaults";
+
+const contactEmailLine: string = DEFAULT_CONTACT_EMAIL;
+const contactHotline: string = DEFAULT_HOTLINE;
 
 export const metadata = {
-  title: "Cookie Policy — MEGHRO",
-  description: "Learn how MEGHRO uses cookies and local storage to provide a seamless shopping experience.",
+  title: `Cookie Policy — ${DEFAULT_BRAND_NAME}`,
+  description: `Learn how ${DEFAULT_BRAND_NAME} uses cookies and local storage to provide a seamless shopping experience.`,
 };
 
 export default function CookiesPage() {
@@ -44,7 +48,7 @@ export default function CookiesPage() {
               Cookies are small data files deposited on your device (computer, tablet, or smartphone) by websites you visit. Similar technologies like <strong>Local Storage</strong> and <strong>Session Storage</strong> allow modern web applications to temporarily remember information directly in your browser without slowing down page load times.
             </p>
             <p className="mt-2">
-              At MEGHRO (<Link href="/" className="text-primary underline">meghro.com</Link>), these technologies ensure essential e-commerce functions operate seamlessly—such as keeping your selected t-shirt sizes in your shopping cart while you browse other categories.
+              At {DEFAULT_BRAND_NAME} (<Link href="/" className="text-primary underline">{DEFAULT_BRAND_NAME}</Link>), these technologies ensure essential e-commerce functions operate seamlessly—such as keeping your selected shoe sizes in your shopping cart while you browse other categories.
             </p>
           </div>
 
@@ -103,7 +107,7 @@ export default function CookiesPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">3. Cookie & Storage Inventory</h2>
             <p className="mt-2">
-              Below is an itemized breakdown of the primary cookies and local storage tokens utilized on MEGHRO:
+              Below is an itemized breakdown of the primary cookies and local storage tokens utilized on {DEFAULT_BRAND_NAME}:
             </p>
             <div className="mt-4 overflow-x-auto rounded-lg border">
               <table className="w-full text-left text-xs">
@@ -118,23 +122,23 @@ export default function CookiesPage() {
                 </thead>
                 <tbody className="divide-y divide-border">
                   <tr>
-                    <td className="p-3 font-mono font-medium text-foreground">meghro_cart</td>
+                    <td className="p-3 font-mono font-medium text-foreground">jxshoes_cart</td>
                     <td className="p-3">Local Storage</td>
-                    <td className="p-3">MEGHRO</td>
+                    <td className="p-3">{DEFAULT_BRAND_NAME}</td>
                     <td className="p-3">Preserves your shopping bag items, chosen color, and size variants across visits.</td>
                     <td className="p-3">Persistent (until cleared)</td>
                   </tr>
                   <tr>
-                    <td className="p-3 font-mono font-medium text-foreground">meghro_cookie_consent</td>
+                    <td className="p-3 font-mono font-medium text-foreground">jxshoes_cookie_consent</td>
                     <td className="p-3">Local Storage</td>
-                    <td className="p-3">MEGHRO</td>
+                    <td className="p-3">{DEFAULT_BRAND_NAME}</td>
                     <td className="p-3">Stores your cookie preferences and consent acknowledgment.</td>
                     <td className="p-3">1 Year</td>
                   </tr>
                   <tr>
                     <td className="p-3 font-mono font-medium text-foreground">sidebar_state</td>
                     <td className="p-3">Cookie</td>
-                    <td className="p-3">MEGHRO</td>
+                    <td className="p-3">{DEFAULT_BRAND_NAME}</td>
                     <td className="p-3">Maintains navigation sidebar collapsed/expanded state.</td>
                     <td className="p-3">7 Days</td>
                   </tr>
@@ -198,13 +202,16 @@ export default function CookiesPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">6. Inquiries & Data Support Desk</h2>
             <p className="mt-2">
-              If you have any questions or require assistance managing your cookie preferences on MEGHRO, reach out to our team:
+              If you have any questions or require assistance managing your cookie preferences on {DEFAULT_BRAND_NAME}, reach out to our team:
             </p>
             <div className="mt-3 rounded-lg border bg-accent/20 p-4 text-xs text-foreground">
-              <p><strong>MEGHRO Privacy & Compliance</strong></p>
-              <p className="mt-1">Email: <a href="mailto:meghro@gmail.com" className="text-primary underline">meghro@gmail.com</a></p>
-              <p>Phone: <a href="tel:+8801884445550" className="text-primary underline">+880 1884-445550</a></p>
-              <p>Location: House 14, Road 8, Dhanmondi, Dhaka, Bangladesh</p>
+              <p><strong>{DEFAULT_BRAND_NAME} Privacy & Compliance</strong></p>
+              {contactEmailLine && (
+                <p className="mt-1">Email: <a href={`mailto:${contactEmailLine}`} className="text-primary underline">{contactEmailLine}</a></p>
+              )}
+              {contactHotline && (
+                <p className="mt-1">Phone: <a href={`tel:${contactHotline.replace(/[^\d+]/g, "")}`} className="text-primary underline">{contactHotline}</a></p>
+              )}
             </div>
           </div>
 

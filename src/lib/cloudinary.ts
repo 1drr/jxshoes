@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 
 /** Media library root folder inside the Cloudinary account. */
-export const CLOUDINARY_ROOT = "meghro";
+export const CLOUDINARY_ROOT = "jxshoes";
 
 /** Allowed sub-folders — keeps the CDN library organized by content type. */
 export const CLOUDINARY_FOLDERS = ["products", "categories", "media"] as const;
@@ -60,7 +60,7 @@ function basicAuth({ apiKey, apiSecret }: CloudinaryConfig): string {
   return `Basic ${btoa(`${apiKey}:${apiSecret}`)}`;
 }
 
-/** Shared uploader for both asset kinds — signed upload under meghro/<subfolder>. */
+/** Shared uploader for both asset kinds — signed upload under jxshoes/<subfolder>. */
 async function uploadAsset(
   file: File,
   subfolder: CloudinaryFolder,
@@ -98,17 +98,17 @@ async function uploadAsset(
   };
 }
 
-/** Uploads an image under meghro/<subfolder>, keeping the original filename, and returns its CDN asset info. */
+/** Uploads an image under jxshoes/<subfolder>, keeping the original filename, and returns its CDN asset info. */
 export async function uploadImage(file: File, subfolder: CloudinaryFolder = "media"): Promise<CloudinaryAsset> {
   return uploadAsset(file, subfolder, "image");
 }
 
-/** Uploads a short video (hero media) under meghro/<subfolder>. Caller enforces the ~20MB cap. */
+/** Uploads a short video (hero media) under jxshoes/<subfolder>. Caller enforces the ~20MB cap. */
 export async function uploadVideo(file: File, subfolder: CloudinaryFolder = "media"): Promise<CloudinaryAsset> {
   return uploadAsset(file, subfolder, "video");
 }
 
-/** Lists uploaded images (newest first) from the meghro folder. */
+/** Lists uploaded images (newest first) from the jxshoes folder. */
 export async function listImages(maxResults = 200): Promise<CloudinaryAsset[]> {
   const cfg = config();
   const url = new URL(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/resources/image`);

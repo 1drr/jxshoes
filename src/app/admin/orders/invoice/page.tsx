@@ -7,6 +7,13 @@ import { Printer, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { taka, settingsQuery } from "@/lib/store";
+import {
+  DEFAULT_BRAND_NAME,
+  DEFAULT_CONTACT_EMAIL,
+  DEFAULT_HOTLINE,
+  DEFAULT_TAGLINE,
+  siteUrl,
+} from "@/lib/brand-defaults";
 
 function InvoicePrintContent() {
   const router = useRouter();
@@ -28,12 +35,20 @@ function InvoicePrintContent() {
 
   // Admin-side settings read — brand block, contact line & signature come from the panel.
   const { data: settings } = useQuery(settingsQuery);
-  const brandName = settings?.brand_name?.trim() || "MEGHRO";
-  const brandLine = settings?.tagline?.trim() || "Everyday Comfort Clothing · Dhaka, Bangladesh";
-  const invoiceAddress = settings?.shop_address?.trim() || "House 42, Road 11, Banani, Dhaka-1213";
-  const hotline = settings?.hotline_phone?.trim() || "+880 1884-445550";
-  const contactEmail = settings?.contact_email?.trim() || "meghro@gmail.com";
+  const brandName = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
+  const brandLine = settings?.tagline?.trim() || DEFAULT_TAGLINE;
+  const invoiceAddress = settings?.shop_address?.trim() || "";
+  const hotline = settings?.hotline_phone?.trim() || DEFAULT_HOTLINE;
+  const contactEmail = settings?.contact_email?.trim() || DEFAULT_CONTACT_EMAIL;
   const signatureUrl = settings?.invoice_signature_url?.trim() || "";
+  const siteDomain = siteUrl().replace(/^https?:\/\//, "");
+  const contactLine = [
+    invoiceAddress,
+    hotline ? `Helpline: ${hotline}` : "",
+    contactEmail,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const handlePrint = () => {
     window.print();
@@ -84,7 +99,7 @@ function InvoicePrintContent() {
             <div>
               <div className="flex items-center gap-3">
                 <img
-                  src={settings?.logo_url?.trim() || "/brand/logo-meghro-wide-dark.png"}
+                  src={settings?.logo_url?.trim() || "/brand/logo-wide-dark.png"}
                   alt={brandName}
                   className="h-12 w-auto object-contain"
                   onError={(e) => {
@@ -98,9 +113,9 @@ function InvoicePrintContent() {
               <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-primary/80">
                 {brandLine}
               </p>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {invoiceAddress} · Helpline: {hotline} · {contactEmail}
-              </p>
+              {contactLine && (
+                <p className="text-[11px] text-muted-foreground mt-0.5">{contactLine}</p>
+              )}
             </div>
 
             <div className="sm:text-right">
@@ -161,7 +176,7 @@ function InvoicePrintContent() {
               <div className="mt-4 pt-3 border-t sm:border-t-0 sm:pt-0">
                 <p className="text-[11px] text-muted-foreground">Tracking ID:</p>
                 <p className="font-mono text-sm font-bold tracking-widest text-primary">
-                  MEGHRO-{order.order_number}
+                  {`${brandName}-${order.order_number}`}
                 </p>
               </div>
             </div>
@@ -209,7 +224,7 @@ function InvoicePrintContent() {
               </p>
               <ul className="list-inside list-disc space-y-1 text-[11px] leading-relaxed">
                 <li>Inspect outer sealed parcel upon delivery.</li>
-                <li><strong>3-Day Size Exchange:</strong> Contact {hotline} with this receipt.</li>
+                <li><strong>3-Day Size Exchange:</strong> Contact {hotline || "our support team"} with this receipt.</li>
               </ul>
             </div>
 
@@ -250,7 +265,7 @@ function InvoicePrintContent() {
                 THANK YOU FOR SHOPPING WITH {brandName.toUpperCase()}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                www.meghro.com · #WearTheCalm
+                {siteDomain}
               </p>
             </div>
             <div className="text-center">

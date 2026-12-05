@@ -3,21 +3,22 @@ import "@/styles.css";
 import { Providers } from "@/components/providers";
 import { getPublicSettings } from "@/lib/settings.server";
 import { faviconSrc, socialUrls } from "@/lib/store";
+import { DEFAULT_BRAND_NAME, DEFAULT_TAGLINE, OG_IMAGE_FALLBACK, siteUrl } from "@/lib/brand-defaults";
 
 /** Global metadata is settings-driven: brand name, tagline, OG image, favicon, GSC verification. */
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getPublicSettings();
-  const brandName = s?.brand_name?.trim() || "MEGHRO";
+  const brandName = s?.brand_name?.trim() || DEFAULT_BRAND_NAME;
   const description =
-    `${brandName} — ${s?.tagline?.trim() || "Everyday comfort clothing, made in Bangladesh."} ` +
-    `Premium everyday t-shirts, polos and henleys. Cash on delivery across Bangladesh.`;
-  const ogImage = s?.default_og_url?.trim() || "/brand/og-cover.jpg";
+    `${brandName} — ${s?.tagline?.trim() || DEFAULT_TAGLINE} ` +
+    `Shop shoes online with cash on delivery across Bangladesh.`;
+  const ogImage = s?.default_og_url?.trim() || OG_IMAGE_FALLBACK;
   const gsc = s?.gsc_verification?.trim();
 
   return {
-    metadataBase: new URL("https://meghro.com"),
+    metadataBase: new URL(siteUrl()),
     title: {
-      default: `${brandName} — T-Shirts, Polos & Henleys in Bangladesh`,
+      default: `${brandName} — Online Shoe Store in Bangladesh`,
       template: `%s | ${brandName}`,
     },
     description,
@@ -49,25 +50,26 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const s = await getPublicSettings();
-  const brandName = s?.brand_name?.trim() || "MEGHRO";
+  const brandName = s?.brand_name?.trim() || DEFAULT_BRAND_NAME;
   const hotline = s?.hotline_phone?.trim();
   const urls = socialUrls(s);
+  const sameAs = [urls.facebook, urls.instagram, urls.tiktok].filter((u): u is string => Boolean(u));
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: brandName,
-    url: "https://meghro.com",
-    logo: s?.logo_url?.trim() ? s.logo_url.trim() : "https://meghro.com/brand/og-cover.jpg",
+    url: siteUrl(),
+    logo: s?.logo_url?.trim() ? s.logo_url.trim() : siteUrl(OG_IMAGE_FALLBACK),
     ...(hotline
       ? { contactPoint: [{ "@type": "ContactPoint", telephone: hotline, contactType: "customer service", areaServed: "BD", availableLanguage: ["bn", "en"] }] }
       : {}),
-    sameAs: [urls.facebook, urls.instagram, urls.tiktok],
+    sameAs,
   };
   const websiteJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: brandName,
-    url: "https://meghro.com",
+    url: siteUrl(),
   };
 
   return (

@@ -30,6 +30,7 @@ import { uploadProductImage } from "@/lib/admin";
 import { DragDropUpload } from "@/components/admin/DragDropUpload";
 import { MediaGalleryModal } from "@/components/admin/MediaGalleryModal";
 import { TeamTab } from "@/components/admin/TeamTab";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export default function AdminSettingsPage() {
   const qc = useQueryClient();
@@ -98,7 +99,7 @@ export default function AdminSettingsPage() {
       setBkash(data.bkash_number);
       setPixel(data.meta_pixel_id ?? "");
       // Brand/media fields are NOT taken from this row — they live in D1
-      // (meghro-ops) and are loaded from /api/admin/brand-settings below.
+      // (the ops binding) and are loaded from /api/admin/brand-settings below.
     }
   }, [data]);
 
@@ -140,7 +141,7 @@ export default function AdminSettingsPage() {
   const save = async () => {
     setSaving(true);
 
-    // Brand/media fields live in D1 (meghro-ops) — saved via the admin API so
+    // Brand/media fields live in the D1 ops binding — saved via the admin API so
     // values are re-sanitized server-side. Legacy fields (delivery charges,
     // bKash number, pixel) keep their original Supabase path.
     const brandPayload = {
@@ -300,7 +301,7 @@ export default function AdminSettingsPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="font-display text-xs font-bold tracking-[0.2em] text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
-              MEGHRO Global Settings
+              {brand.brand_name.trim() || DEFAULT_BRAND_NAME} Global Settings
             </span>
           </div>
           <h1 className="text-4xl font-bold uppercase mt-1">Store Settings &amp; Configuration</h1>
@@ -594,7 +595,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={brand.brand_name}
                   onChange={(e) => setBrandField("brand_name", e.target.value)}
-                  placeholder="MEGHRO"
+                  placeholder={DEFAULT_BRAND_NAME}
                   className="bg-card text-sm"
                 />
               </div>
@@ -636,7 +637,7 @@ export default function AdminSettingsPage() {
                   type="email"
                   value={brand.contact_email}
                   onChange={(e) => setBrandField("contact_email", e.target.value)}
-                  placeholder="care@meghro.com"
+                  placeholder="care@example.com"
                   className="bg-card font-mono text-sm"
                 />
               </div>
@@ -664,7 +665,7 @@ export default function AdminSettingsPage() {
                 <Textarea
                   value={brand.shop_address}
                   onChange={(e) => setBrandField("shop_address", e.target.value)}
-                  placeholder={"House 14, Road 8, Dhanmondi\nDhaka 1205, Bangladesh"}
+                  placeholder={"House 00, Road 00, Area Name\nDhaka 0000, Bangladesh"}
                   rows={3}
                   className="bg-card text-sm"
                 />
@@ -679,7 +680,7 @@ export default function AdminSettingsPage() {
                 Social Profiles
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Usernames only (leading @ is stripped automatically). Defaults to @meghro.bd.
+                Usernames only (leading @ is stripped automatically). Leave empty to hide the link.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
@@ -688,7 +689,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={brand.facebook_username}
                   onChange={(e) => setBrandField("facebook_username", e.target.value)}
-                  placeholder="@meghro.bd"
+                  placeholder="yourhandle"
                   className="bg-card font-mono text-sm"
                 />
               </div>
@@ -697,7 +698,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={brand.instagram_username}
                   onChange={(e) => setBrandField("instagram_username", e.target.value)}
-                  placeholder="@meghro.bd"
+                  placeholder="yourhandle"
                   className="bg-card font-mono text-sm"
                 />
               </div>
@@ -706,7 +707,7 @@ export default function AdminSettingsPage() {
                 <Input
                   value={brand.tiktok_username}
                   onChange={(e) => setBrandField("tiktok_username", e.target.value)}
-                  placeholder="@meghro.bd"
+                  placeholder="yourhandle"
                   className="bg-card font-mono text-sm"
                 />
               </div>

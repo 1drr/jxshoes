@@ -28,6 +28,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 interface NavGroup {
   title: string;
@@ -94,7 +95,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       const { data } = await supabase.auth.getUser();
       // Local demo preview: in dev, no signed-in user renders the panel with a placeholder identity.
       if (!data.user && process.env.NODE_ENV === "development") {
-        setUserEmail("demo@meghro.dev");
+        setUserEmail("demo@jxshoes.dev");
         setRole("admin");
         setLoading(false);
         return;
@@ -202,15 +203,15 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
         <div className="flex items-center gap-2">
           <img
-            src="/brand/logo-meghro-wide.png"
-            alt="MEGHRO"
+            src="/brand/logo-wide.png"
+            alt={DEFAULT_BRAND_NAME}
             className="h-8 w-auto object-contain"
             onError={(e) => {
               (e.currentTarget as HTMLElement).style.display = "none";
             }}
           />
           <span className="font-display text-2xl font-bold tracking-[0.15em]">
-            MEGHRO
+            {DEFAULT_BRAND_NAME}
           </span>
         </div>
 
@@ -224,8 +225,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <SheetContent side="left" className="w-72 bg-sidebar text-sidebar-foreground p-0 border-sidebar-border overflow-y-auto">
           <div className="p-4 border-b border-sidebar-border flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <img src="/brand/logo-meghro-wide.png" alt="MEGHRO" className="h-8 w-auto object-contain" />
-              <span className="font-display text-2xl font-bold tracking-wider">MEGHRO</span>
+              <img src="/brand/logo-wide.png" alt={DEFAULT_BRAND_NAME} className="h-8 w-auto object-contain" />
+              <span className="font-display text-2xl font-bold tracking-wider">{DEFAULT_BRAND_NAME}</span>
             </div>
             <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
               <X className="size-5 text-sidebar-foreground" />
@@ -255,8 +256,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         {/* Brand Header */}
         <div className="p-5 border-b border-sidebar-border flex items-center gap-3">
           <img
-            src="/brand/logo-meghro-wide.png"
-            alt="MEGHRO"
+            src="/brand/logo-wide.png"
+            alt={DEFAULT_BRAND_NAME}
             className="h-9 w-auto object-contain"
             onError={(e) => {
               (e.currentTarget as HTMLElement).style.display = "none";
@@ -264,7 +265,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           />
           <div>
             <span className="font-display text-2xl font-bold tracking-[0.15em] block leading-none">
-              MEGHRO
+              {DEFAULT_BRAND_NAME}
             </span>
             <span className="text-[10px] font-semibold uppercase tracking-wider text-sidebar-foreground/70">
               Enterprise Admin

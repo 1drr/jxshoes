@@ -5,6 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { eligibleProducts, itemPrice } from "@/lib/style-filter";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { runStylistModel } from "@/lib/ai";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 const input = z.object({
   text: z.string().trim().min(3).max(500),
@@ -13,7 +14,7 @@ const input = z.object({
   maxBudget: z.number().int().positive().max(1000000).nullable(),
 });
 
-const SYSTEM_PROMPT = `You are MEGHRO's clothing stylist for Bangladesh. Catalog of in-stock items is given as JSON.
+const SYSTEM_PROMPT = `You are ${DEFAULT_BRAND_NAME}'s stylist for Bangladesh. Catalog of in-stock items is given as JSON.
 
 Reasoning rubric (follow silently, output only JSON):
 1. Occasion → garment class (office = polo/structured; casual/outing = tee/henley; gift = versatile unisex).

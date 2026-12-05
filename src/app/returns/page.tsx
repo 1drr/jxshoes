@@ -2,9 +2,10 @@ import Link from "next/link";
 import { RefreshCw, Truck, ShieldCheck, Clock, CheckCircle2, ArrowRight } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "Shipping & Exchange Policy — MEGHRO",
+  title: `Shipping & Exchange Policy — ${DEFAULT_BRAND_NAME}`,
   description: "Learn about nationwide shipping timelines, bKash verification, and our 3-day size exchange guarantee.",
 };
 
@@ -82,7 +83,7 @@ export default function ReturnsPage() {
               <div>
                 <h3 className="text-lg font-bold uppercase">Contact Us With Your Order Details</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Message us on WhatsApp (+880 1884-445550) or Facebook Messenger with your Order Number (#10XX) and specify which size you need (e.g., &ldquo;I have Medium, need Large&rdquo;).
+                  Message us on WhatsApp or Facebook Messenger (links on our contact page) with your Order Number (#10XX) and specify which size you need (e.g., &ldquo;I have size 41, need 42&rdquo;).
                 </p>
               </div>
             </div>
@@ -133,7 +134,7 @@ export default function ReturnsPage() {
           <div className="flex items-start gap-3">
             <CheckCircle2 className="size-5 shrink-0 text-primary mt-0.5" />
             <p>
-              <strong className="text-foreground">Defective or Incorrect Items:</strong> If you receive an item with any manufacturing defect or wrong color/size sent by our mistake, MEGHRO will cover 100% of all delivery charges to correct it.
+              <strong className="text-foreground">Defective or Incorrect Items:</strong> If you receive an item with any manufacturing defect or wrong color/size sent by our mistake, {DEFAULT_BRAND_NAME} will cover 100% of all delivery charges to correct it.
             </p>
           </div>
         </div>

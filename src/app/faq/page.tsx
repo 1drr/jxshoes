@@ -17,6 +17,7 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 type FAQItem = {
   q: string;
@@ -72,13 +73,13 @@ const FAQS: FAQItem[] = [
   },
   {
     cat: "size",
-    q: "Are MEGHRO shirts regular fit or oversized?",
-    a: "We offer both! Our Classic Tees and Polos feature a modern regular fit, while products titled 'Oversized' or 'Drop-Shoulder' feature a boxier streetwear cut with relaxed shoulders.",
+    q: "How do I choose the right shoe size?",
+    a: "See our Size Guide page for the full measurement chart, and match it against the sizes listed on each product page before ordering. If you are between sizes, contact support before checkout and we will help you choose.",
   },
   {
     cat: "size",
-    q: "Will MEGHRO cotton garments shrink after washing?",
-    a: "No. All our fabrics undergo controlled pre-shrinking and bio-washing during yarn finishing, guaranteeing that garment dimensions remain stable through ordinary cold washes.",
+    q: "How should I care for my shoes?",
+    a: "Wipe them with a soft, dry cloth after wear and let them air out away from direct heat or sunlight. Avoid machine washing — check the product page for any specific care notes.",
   },
 
   // RETURNS & EXCHANGE
@@ -98,12 +99,13 @@ const FAQS: FAQItem[] = [
     a: "In the rare event of a defective or wrong item, we will replace it immediately at zero cost to you, covering both return and reshipment fees.",
   },
 
-  // CARE & WASH
   {
-    cat: "care",
-    q: "How should I wash and care for MEGHRO cotton tees and polos?",
-    a: "Machine wash or hand wash in cold water (30°C or below). Always turn the garment inside out before washing to protect the fabric surface. Line dry in the shade to prevent sun fading, and iron on medium heat.",
+    cat: "returns",
+    q: "Can I exchange shoes if the size doesn't fit?",
+    a: "Yes — see our Return & Exchange Policy. Request a size exchange within 3 days of delivery; the pair must be unused and in its original condition, and our courier swaps it at your doorstep.",
   },
+
+  // CARE
   {
     cat: "care",
     q: "Can I use bleach on white garments?",
@@ -158,7 +160,7 @@ export default function FAQPage() {
             Frequently Asked Questions
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-sm text-foreground/80 md:text-base">
-            Everything you need to know about shopping, nationwide delivery, sizing, and payments at MEGHRO.
+            Everything you need to know about shopping, nationwide delivery, sizing, and payments at {DEFAULT_BRAND_NAME}.
           </p>
 
           {/* Quick Search */}
@@ -238,7 +240,7 @@ export default function FAQPage() {
               Still Have Questions?
             </h3>
             <p className="mt-1 text-sm text-foreground/80">
-              Our Dhaka team is available daily from 10:00 AM to 10:00 PM to help you.
+              Our support team is here to help during store hours (see the contact page).
             </p>
           </div>
           <div className="flex gap-3">
@@ -246,11 +248,6 @@ export default function FAQPage() {
               <Link href="/contact">
                 Contact Us <ArrowRight className="ml-2 size-4" strokeWidth={1.5} />
               </Link>
-            </Button>
-            <Button asChild variant="outline" className="uppercase tracking-wider">
-              <a href="https://wa.me/8801884445550" target="_blank" rel="noreferrer">
-                WhatsApp Us
-              </a>
             </Button>
           </div>
         </div>

@@ -92,7 +92,7 @@ export async function PUT(req: Request) {
   }
 
   const db = getD1();
-  if (!db) return unavailable("D1 database (meghro-ops) is not bound on this server.");
+  if (!db) return unavailable("The ops D1 database is not bound on this server.");
 
   try {
     const record = await loadPinRecord(db);

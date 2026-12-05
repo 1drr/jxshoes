@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
-import { ProductDetail } from "./ProductDetail";
-import { fetchCategoryForMeta, fetchProductForMeta, fetchReviewAggregate } from "@/lib/pdp.server";
-
-// MEGHRO v2 — Phase 6.2: server wrapper for the product page.
+// JxShoes — server wrapper for the product page.
 // SEO surfaces (title, description ≤155, canonical, og:image = the product's
 // own photo, Product + BreadcrumbList JSON-LD) are server-rendered; the
 // interactive UI stays client-side in ProductDetail.
 
+import type { Metadata } from "next";
+import { ProductDetail } from "./ProductDetail";
+import { fetchCategoryForMeta, fetchProductForMeta, fetchReviewAggregate } from "@/lib/pdp.server";
+import { DEFAULT_BRAND_NAME, siteUrl } from "@/lib/brand-defaults";
+
 type Props = { params: Promise<{ slug: string }> };
 
-const BASE_URL = "https://meghro.com";
+const BASE_URL = siteUrl();
 
 function plainDescription(html: string): string {
   return html
@@ -64,7 +65,7 @@ export default async function ProductPage({ params }: Props) {
       description: plainDescription(p.description).slice(0, 300) || undefined,
       image: p.images?.length ? p.images : undefined,
       sku: p.slug,
-      brand: { "@type": "Brand", name: "MEGHRO" },
+      brand: { "@type": "Brand", name: DEFAULT_BRAND_NAME },
       offers: {
         "@type": "Offer",
         url: `${BASE_URL}/product/${p.slug}`,

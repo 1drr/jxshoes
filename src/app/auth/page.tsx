@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -31,8 +32,8 @@ export default function AuthPage() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg bg-card p-6 shadow-xl">
         <div className="-mx-6 -mt-6 mb-2 flex justify-center rounded-t-lg bg-primary py-2">
           <img
-            src="/brand/logo-meghro-wide.png"
-            alt="MEGHRO"
+            src="/brand/logo-wide.png"
+            alt={DEFAULT_BRAND_NAME}
             className="h-14"
             onError={(e) => {
               (e.currentTarget as HTMLElement).style.display = "none";
@@ -41,7 +42,7 @@ export default function AuthPage() {
             }}
           />
           <span className="hidden font-display text-4xl font-light tracking-[0.2em] text-primary-foreground">
-            MEGHRO
+            {DEFAULT_BRAND_NAME}
           </span>
         </div>
         <h1 className="text-center text-3xl font-bold uppercase">Admin sign in</h1>

@@ -1,4 +1,4 @@
-// Server-only access to the Cloudflare D1 binding ("DB" → meghro-ops).
+// Server-only access to the Cloudflare D1 binding ("DB" → the ops D1 database).
 //
 // Works in three places:
 //   • Cloudflare Workers production — the real binding via OpenNext

@@ -1,7 +1,7 @@
 // Server-only encrypted credential vault for payment gateways & couriers.
 //
 // SECURITY MODEL
-//   • Credentials live in the D1 "meghro-ops" database, AES-256-GCM encrypted
+//   • Credentials live in the D1 ops database, AES-256-GCM encrypted
 //     at rest with VAULT_ENCRYPTION_KEY (base64 of 32 random bytes) injected as
 //     a Worker secret — the key is never stored in or near the database.
 //   • The admin master PIN is never stored either: only a PBKDF2-SHA256 hash

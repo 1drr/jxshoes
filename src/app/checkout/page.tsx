@@ -136,7 +136,7 @@ export default function CheckoutPage() {
     }).catch(() => {});
 
     clear();
-    sessionStorage.setItem("meghro-pay-phone", parsed.data.phone);
+    sessionStorage.setItem("jxshoes-pay-phone", parsed.data.phone);
     router.push(`/pay/${data}`);
   };
 
@@ -263,7 +263,7 @@ export default function CheckoutPage() {
                 id="coupon-code"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                placeholder="e.g. MEGHRO100"
+                placeholder="e.g. WELCOME15"
                 className="h-9 uppercase"
                 maxLength={30}
                 disabled={!!appliedCoupon}

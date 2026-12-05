@@ -204,7 +204,7 @@ export default function AdminMediaPage() {
     (async () => {
       for (const item of items) {
         try {
-          // Every upload lands in Cloudinary, organized under meghro/media.
+          // Every upload lands in Cloudinary, organized under jxshoes/media.
           const url = await uploadProductImage(item.file, "media");
           setQueue((prev) =>
             prev.map((u) => (u.id === item.id ? { ...u, status: "done", url } : u))
@@ -418,7 +418,7 @@ export default function AdminMediaPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div>
           <span className="font-display text-xs font-bold tracking-[0.2em] text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
-            MEGHRO Studio
+            JxShoes Studio
           </span>
           <h1 className="text-4xl font-bold uppercase mt-1">Media Library</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -484,7 +484,7 @@ export default function AdminMediaPage() {
         isUploading={queue.some((u) => u.status === "uploading")}
         multiple={true}
         label="Drag & drop high-resolution apparel photos here to bulk upload"
-        sublabel="Stored instantly in the Cloudinary CDN (meghro/media) • JPG, PNG, WebP up to 10MB"
+        sublabel="Stored instantly in the Cloudinary CDN (jxshoes/media) • JPG, PNG, WebP up to 10MB"
         className="bg-card shadow-xs"
       />
 

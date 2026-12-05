@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { siteUrl } from "@/lib/brand-defaults";
 import { toast } from "sonner";
 
 /* ------------------------------------------------------------------ */
@@ -41,7 +42,7 @@ const COURIER_SERVICES: CourierService[] = [
     badge: "Official Recommended",
     coverage: "64 Districts · Same Day Pickup in Dhaka",
     logo: "ST",
-    defaultWebhookUrl: "https://meghro.com/api/webhooks/steadfast",
+    defaultWebhookUrl: siteUrl("api/webhooks/steadfast"),
     defaultAutoDispatch: true,
     notes: "Native API v1.0 endpoint with automated parcel tracking and COD balance reconciliation.",
   },
@@ -51,7 +52,7 @@ const COURIER_SERVICES: CourierService[] = [
     badge: "Fast Metro",
     coverage: "Dhaka & Major City Corporations",
     logo: "PT",
-    defaultWebhookUrl: "https://meghro.com/api/webhooks/pathao",
+    defaultWebhookUrl: siteUrl("api/webhooks/pathao"),
     defaultAutoDispatch: false,
     notes: "Pathao Merchant Gateway with instant rider dispatch and on-demand return requests.",
   },
@@ -61,7 +62,7 @@ const COURIER_SERVICES: CourierService[] = [
     badge: "Nationwide Hubs",
     coverage: "All Upazilas Across Bangladesh",
     logo: "RX",
-    defaultWebhookUrl: "https://meghro.com/api/webhooks/redx",
+    defaultWebhookUrl: siteUrl("api/webhooks/redx"),
     defaultAutoDispatch: false,
     notes: "Direct integration with RedX Enterprise consignment and doorstep exchange swaps.",
   },
@@ -71,7 +72,7 @@ const COURIER_SERVICES: CourierService[] = [
     badge: "Doorstep Reach",
     coverage: "Union & Remote Upazila Delivery",
     logo: "PF",
-    defaultWebhookUrl: "https://meghro.com/api/webhooks/paperfly",
+    defaultWebhookUrl: siteUrl("api/webhooks/paperfly"),
     defaultAutoDispatch: false,
     notes: "High-volume B2C courier service for remote district shipments.",
   },
@@ -83,7 +84,7 @@ const COURIER_FIELDS = ["apiKey", "secretKey", "storeId", "webhookUrl"] as const
 /** Client mirror of the server-side masked-field set (vault.server.ts). */
 const MASKED_FIELDS = new Set(["apiKey", "secretKey"]);
 const KEEP_HINT = "Leave blank to keep current";
-const UNLOCK_TOKEN_KEY = "meghro_vault_unlock_token";
+const UNLOCK_TOKEN_KEY = "jxshoes_vault_unlock_token";
 const FALLBACK_VAULT_MSG = "Vault key not configured on this server";
 
 interface ScopeState {
@@ -560,7 +561,7 @@ export default function AdminCourierPage() {
                 <Input
                   value={dialogValues.storeId ?? ""}
                   onChange={(e) => setDialogValues((v) => ({ ...v, storeId: e.target.value }))}
-                  placeholder="e.g. MEGHRO_BANANI_HUB_01"
+                  placeholder="e.g. JXSHOES_DHAKA_HUB_01"
                   disabled={!unlocked}
                   className="bg-card text-xs"
                 />

@@ -1,29 +1,25 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { 
-  Truck, 
-  RefreshCcw, 
-  ShieldCheck, 
-  ArrowRight, 
-  SlidersHorizontal, 
-  Star, 
-  CheckCircle2, 
-  Sparkles, 
-  Check, 
-  Copy, 
-  Ruler, 
+import {
+  Truck,
+  RefreshCcw,
+  ShieldCheck,
+  ArrowRight,
+  SlidersHorizontal,
+  Star,
+  CheckCircle2,
+  Sparkles,
+  Ruler,
   Flame
 } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { ProductCard } from "@/components/store/ProductCard";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { categoriesQuery, productsQuery, publicSettingsQuery } from "@/lib/store";
 import { latestReviewsQuery, publicReviewStatsQuery, type ReviewWithProduct } from "@/lib/catalog";
-import { toast } from "sonner";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -44,24 +40,24 @@ type MarqueeReview = ReturnType<typeof toMarquee>;
 
 const FABRIC_PILLARS = [
   {
-    title: "100% Combed Cotton",
-    desc: "Long-staple ring-spun yarn (190–240 GSM). Fibers are combed to remove short impurities, delivering a smooth handfeel.",
-    badge: "Pure Cotton",
+    title: "Verified Quality",
+    desc: "Every pair is checked for stitching, sole bonding, and size accuracy before it leaves for delivery.",
+    badge: "Inspected",
   },
   {
-    title: "Bio-Washed & Soft",
-    desc: "Enzyme bio-washing breaks down microscopic surface fibers for an ultra-soft cloud finish from day one.",
-    badge: "Cloud Touch",
+    title: "Nationwide Delivery",
+    desc: "Cash on delivery across all 64 districts, with inside- and outside-Dhaka delivery options at checkout.",
+    badge: "All Bangladesh",
   },
   {
-    title: "Pre-Shrunk & Color-Fast",
-    desc: "Heat-stabilized pre-shrinking and reactive dyeing ensure your fit and deep shades endure 50+ wash cycles.",
-    badge: "Zero Shrinkage",
+    title: "Easy Exchange",
+    desc: "Wrong size? Exchange within the store policy window — the delivery charge is on us when the mistake is ours.",
+    badge: "Worry-Free",
   },
   {
-    title: "Anti-Curl Rib Collars",
-    desc: "Engineered with 5% elastane ribbing so your crew necks and polo collars stay crisp, flat, and structured.",
-    badge: "Structured Fit",
+    title: "Honest Pricing",
+    desc: "Direct sourcing keeps prices fair, with the final total — including delivery — always confirmed by the server at checkout.",
+    badge: "No Surprises",
   },
 ];
 
@@ -78,26 +74,7 @@ export default function Home() {
   const heroIsVideo = Boolean(settings?.hero_media_url?.trim()) && settings?.hero_media_type === "video";
   const featured = products.filter((p) => p.featured);
   const newArrivals = products.slice(0, 12);
-
-  const [copied, setCopied] = useState(false);
-  const [email, setEmail] = useState("");
-
-  const copyCode = () => {
-    navigator.clipboard.writeText("MEGHRO100");
-    setCopied(true);
-    toast.success("Coupon code MEGHRO100 copied!");
-    setTimeout(() => setCopied(false), 2500);
-  };
-
-  const subscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !email.includes("@")) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
-    toast.success("Welcome to Meghro Club! Check your inbox for exclusive perks.");
-    setEmail("");
-  };
+  const brandName = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
 
   return (
     <StoreLayout>
@@ -111,13 +88,13 @@ export default function Home() {
             muted
             loop
             playsInline
-            aria-label="MEGHRO new collection video"
+            aria-label={`${brandName} new collection video`}
             className="h-[360px] w-full object-cover object-[80%] md:h-[620px]"
           />
         ) : (
           <img
             src={heroSrc}
-            alt="MEGHRO new collection"
+            alt={`${brandName} new collection`}
             width={1600}
             height={912}
             className="h-[360px] w-full object-cover object-[80%] md:h-[620px]"
@@ -245,7 +222,7 @@ export default function Home() {
               Everyday comfort, zero compromises.
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-foreground/80 md:text-base">
-              MEGHRO makes simple, comfortable everyday clothing — t-shirts, pique polos, and henleys in pure combed cotton, designed specifically for Bangladesh’s tropical humidity. We focus on soft fabric weight, pre-shrunk stability, honest direct pricing, and swift delivery across all 64 districts.
+              {brandName} brings shoe shopping online — browse running, casual, formal, and everyday styles for men and women, delivered across Bangladesh. Straightforward prices, the delivery charge shown up front, and a checkout total always confirmed by the server.
             </p>
             <div className="mt-6 flex flex-wrap gap-4">
               <Button asChild className="uppercase tracking-wider">
@@ -263,12 +240,12 @@ export default function Home() {
           <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-muted shadow-sm">
             <img
               src="/images/p-tee-teal.jpg"
-              alt="MEGHRO cotton basics"
+              alt={`${brandName} footwear collection`}
               loading="lazy"
               className="size-full object-cover"
             />
             <div className="absolute bottom-4 left-4 rounded-md bg-primary/90 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary-foreground backdrop-blur-xs">
-              100% Combed Cotton · 190 GSM
+              Delivered Across Bangladesh
             </div>
           </div>
         </div>
@@ -278,9 +255,9 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-primary">Built To Endure</p>
-          <h2 className="mt-1 text-3xl font-bold uppercase md:text-4xl">Why Meghro Basics Feel Different</h2>
+          <h2 className="mt-1 text-3xl font-bold uppercase md:text-4xl">Why Shoppers Choose {brandName}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            From yarn selection to final collar stitching, every detail is engineered for tropical comfort.
+            Verified quality, honest pricing, and nationwide cash-on-delivery — the details that make online shoe shopping dependable.
           </p>
         </div>
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -336,7 +313,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="max-w-md text-xs md:text-sm text-muted-foreground">
-              Real feedback from verified customers across Dhaka, Chattogram, Sylhet, and beyond who live in MEGHRO everyday.
+              Real feedback from verified customers across Bangladesh who shop with {brandName}.
             </p>
           </div>
 
@@ -555,60 +532,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 10. MEGHRO PERKS / DISCOUNT VOUCHER BANNER */}
-      <section className="mx-auto max-w-7xl px-4 pb-16">
-        <div className="rounded-xl border border-dashed border-primary/30 bg-card p-6 md:p-10 shadow-xs">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div>
-              <span className="inline-block rounded-full bg-sale/10 px-3 py-1 text-xs font-bold text-sale uppercase tracking-wider">
-                Limited First-Order Perk
-              </span>
-              <h2 className="mt-2 font-display text-3xl font-bold uppercase md:text-4xl text-primary">
-                Get BDT 100 OFF Your First Order
-              </h2>
-              <p className="mt-2 text-xs md:text-sm text-muted-foreground leading-relaxed">
-                Use the voucher code below at checkout to enjoy an instant BDT 100 discount on your first order of 100% combed cotton essentials.
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 rounded-md border-2 border-primary bg-muted px-4 py-2 font-mono font-bold tracking-wider text-primary text-sm md:text-base">
-                  <span>MEGHRO100</span>
-                  <button
-                    onClick={copyCode}
-                    className="hover:opacity-75 transition"
-                    aria-label="Copy coupon code"
-                  >
-                    {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
-                  </button>
-                </div>
-                <Button asChild size="sm" variant="outline" className="uppercase text-xs">
-                  <Link href="/checkout?coupon=MEGHRO100">Use at checkout</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-accent/40 p-5 md:p-6 border">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-primary">
-                Join The Meghro Club
-              </h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Get notified about new seasonal fabric drops, secret discounts, and restock alerts.
-              </p>
-              <form onSubmit={subscribe} className="mt-4 flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="Enter your email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-card text-xs"
-                />
-                <Button type="submit" className="uppercase text-xs tracking-wider shrink-0">
-                  Subscribe
-                </Button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
     </StoreLayout>
   );
 }

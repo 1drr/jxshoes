@@ -21,19 +21,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { publicSettingsQuery } from "@/lib/store";
+import { DEFAULT_CONTACT_EMAIL, DEFAULT_HOTLINE } from "@/lib/brand-defaults";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const { data: settings } = useQuery(publicSettingsQuery);
 
-  // Settings-driven contact facts (fallbacks = pre-panel defaults).
-  const hotline = settings?.hotline_phone?.trim() || "+880 1884-445550";
+  // Settings-driven contact facts — no hardcoded fallbacks; blocks hide until the panel provides values.
+  const hotline = settings?.hotline_phone?.trim() || DEFAULT_HOTLINE;
   const hotlineTel = hotline.replace(/[^\d+]/g, "");
-  const whatsapp = settings?.whatsapp_number?.replace(/[^\d]/g, "") || "8801884445550";
-  const email = settings?.contact_email?.trim() || "meghro@gmail.com";
-  const address = settings?.shop_address?.trim() || "House 14, Road 8, Dhanmondi, Dhaka 1205, Bangladesh";
-  const hours = settings?.business_hours?.trim() || "Daily 10:00 AM – 10:00 PM";
+  const whatsapp = settings?.whatsapp_number?.replace(/[^\d]/g, "") || "";
+  const email = settings?.contact_email?.trim() || DEFAULT_CONTACT_EMAIL;
+  const address = settings?.shop_address?.trim() || "";
+  const hours = settings?.business_hours?.trim() || "";
 
   const [form, setForm] = useState({
     name: "",
@@ -72,7 +73,7 @@ export default function ContactPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-foreground/80 md:text-base">
             Have questions about sizes, order status, exchanges, or delivery?
-            We are here to help you every day. {hours !== "Daily 10:00 AM – 10:00 PM" ? hours : ""}
+            We are here to help you every day. {hours}
           </p>
         </div>
       </section>
@@ -92,80 +93,90 @@ export default function ContactPage() {
 
             <div className="space-y-4">
               {/* Phone card */}
-              <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
-                  <Phone className="size-5" strokeWidth={1.5} />
+              {hotline && (
+                <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
+                    <Phone className="size-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase">Phone Hotline</h3>
+                    <a
+                      href={`tel:${hotlineTel}`}
+                      className="mt-1 block text-base font-semibold text-primary hover:underline"
+                    >
+                      {hotline}
+                    </a>
+                    {hours && <p className="text-xs text-muted-foreground">{hours}</p>}
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold uppercase">Phone Hotline</h3>
-                  <a
-                    href={`tel:${hotlineTel}`}
-                    className="mt-1 block text-base font-semibold text-primary hover:underline"
-                  >
-                    {hotline}
-                  </a>
-                  <p className="text-xs text-muted-foreground">{hours}</p>
-                </div>
-              </div>
+              )}
 
               {/* WhatsApp card */}
-              <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
-                  <MessageCircle className="size-5" strokeWidth={1.5} />
+              {whatsapp && (
+                <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
+                    <MessageCircle className="size-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase">WhatsApp Quick Chat</h3>
+                    <a
+                      href={`https://wa.me/${whatsapp}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1 block text-base font-semibold text-emerald-700 hover:underline"
+                    >
+                      Chat on WhatsApp
+                    </a>
+                    <p className="text-xs text-muted-foreground">Instant size advice & payment assistance</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold uppercase">WhatsApp Quick Chat</h3>
-                  <a
-                    href={`https://wa.me/${whatsapp}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1 block text-base font-semibold text-emerald-700 hover:underline"
-                  >
-                    Chat on WhatsApp
-                  </a>
-                  <p className="text-xs text-muted-foreground">Instant size advice & payment assistance</p>
-                </div>
-              </div>
+              )}
 
               {/* Email card */}
-              <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
-                  <Mail className="size-5" strokeWidth={1.5} />
+              {email && (
+                <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
+                    <Mail className="size-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase">Email Support</h3>
+                    <a
+                      href={`mailto:${email}`}
+                      className="mt-1 block text-base font-semibold text-primary hover:underline"
+                    >
+                      {email}
+                    </a>
+                    <p className="text-xs text-muted-foreground">Responses within 4-6 business hours</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold uppercase">Email Support</h3>
-                  <a
-                    href={`mailto:${email}`}
-                    className="mt-1 block text-base font-semibold text-primary hover:underline"
-                  >
-                    {email}
-                  </a>
-                  <p className="text-xs text-muted-foreground">Responses within 4-6 business hours</p>
-                </div>
-              </div>
+              )}
 
               {/* Studio & Fulfillment */}
-              <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
-                  <MapPin className="size-5" strokeWidth={1.5} />
+              {address && (
+                <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
+                    <MapPin className="size-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase">Studio & Fulfillment Center</h3>
+                    <p className="mt-1 whitespace-pre-line text-sm text-foreground/80">{address}</p>
+                    <p className="text-xs text-muted-foreground">Nationwide dispatch center</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold uppercase">Studio & Fulfillment Center</h3>
-                  <p className="mt-1 whitespace-pre-line text-sm text-foreground/80">{address}</p>
-                  <p className="text-xs text-muted-foreground">Nationwide dispatch center</p>
-                </div>
-              </div>
+              )}
 
               {/* Operating Hours */}
-              <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
-                  <Clock className="size-5" strokeWidth={1.5} />
+              {hours && (
+                <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-primary">
+                    <Clock className="size-5" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold uppercase">Customer Hours</h3>
+                    <p className="mt-1 text-sm text-foreground/80">{hours}</p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold uppercase">Customer Hours</h3>
-                  <p className="mt-1 text-sm text-foreground/80">{hours}</p>
-                </div>
-              </div>
+              )}
             </div>
 
             {/* Quick action buttons */}

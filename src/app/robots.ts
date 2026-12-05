@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/brand-defaults";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -9,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/auth", "/cart", "/checkout", "/pay", "/order-success"],
       },
     ],
-    sitemap: "https://meghro.com/sitemap.xml",
+    sitemap: siteUrl("sitemap.xml"),
   };
 }

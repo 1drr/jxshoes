@@ -2,17 +2,18 @@ import * as React from 'react'
 import { render } from '@react-email/render'
 import { EmailAPIError, sendLovableEmail } from '@lovable.dev/email-js'
 import { TEMPLATES } from './registry'
+import { DEFAULT_BRAND_NAME, siteUrl } from '@/lib/brand-defaults'
 
 // Server-only: reads LOVABLE_API_KEY. Never import from client components.
 
 // Configuration baked in at scaffold time
-const SITE_NAME = "MEGHRO"
+const SITE_NAME = DEFAULT_BRAND_NAME
 // SENDER_DOMAIN is the verified sender subdomain FQDN (e.g., "notify.example.com").
 // It MUST match the subdomain delegated to Lovable's nameservers. NEVER use the root domain.
-const SENDER_DOMAIN = "notify.meghro.com"
+const SENDER_DOMAIN = `notify.${siteUrl().replace(/^https?:\/\//, '')}`
 // FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
 // Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = "meghro.com"
+const FROM_DOMAIN = siteUrl().replace(/^https?:\/\//, '')
 
 export type SendTemplateEmailResult =
   | { sent: true }

@@ -17,8 +17,8 @@ describe("Sitemap", () => {
   });
 
   it("uses the public origin and omits invented lastmod values", () => {
-    const xml = sitemapXML("https://meghro.com", [{ path: "/shop" }]);
-    expect(xml).toContain("<loc>https://meghro.com/shop</loc>");
+    const xml = sitemapXML("https://example.com", [{ path: "/shop" }]);
+    expect(xml).toContain("<loc>https://example.com/shop</loc>");
     expect(xml).not.toContain("lastmod");
   });
 

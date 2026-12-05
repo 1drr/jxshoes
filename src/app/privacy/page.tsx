@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ShieldCheck, Lock, EyeOff, BellRing, Cookie } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { DEFAULT_BRAND_NAME, DEFAULT_CONTACT_EMAIL } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "Privacy Policy — MEGHRO",
-  description: "Learn how MEGHRO safeguards your personal information, contact numbers, and browsing data.",
+  title: `Privacy Policy — ${DEFAULT_BRAND_NAME}`,
+  description: `Learn how ${DEFAULT_BRAND_NAME} safeguards your personal information, contact numbers, and browsing data.`,
 };
 
 export default function PrivacyPage() {
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">1. Information We Collect</h2>
             <p className="mt-2">
-              When you purchase or interact with MEGHRO, we collect only the necessary details required to deliver your parcel and communicate transaction progress:
+              When you purchase or interact with {DEFAULT_BRAND_NAME}, we collect only the necessary details required to deliver your parcel and communicate transaction progress:
             </p>
             <ul className="mt-3 list-disc space-y-1 pl-5">
               <li><strong>Contact Information:</strong> Full Name, active Bangladeshi phone number, and delivery address.</li>
@@ -87,7 +88,7 @@ export default function PrivacyPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">5. Strict No-Spam & No-Resale Policy</h2>
             <p className="mt-2">
-              We hold a zero-tolerance policy against marketing spam and data brokerages. MEGHRO will <strong>never</strong> sell, lease, rent, or trade your phone number, email address, or shipping location to any third-party marketing agency or lead aggregator.
+              We hold a zero-tolerance policy against marketing spam and data brokerages. {DEFAULT_BRAND_NAME} will <strong>never</strong> sell, lease, rent, or trade your phone number, email address, or shipping location to any third-party marketing agency or lead aggregator.
             </p>
           </div>
 
@@ -104,8 +105,13 @@ export default function PrivacyPage() {
               If you have any questions regarding your data, wish to review past order records, or request deletion of historical records, please contact our privacy compliance desk at:
             </p>
             <p className="mt-2">
-              <strong>Email:</strong> <a href="mailto:meghro@gmail.com" className="text-primary underline">meghro@gmail.com</a><br />
-              <strong>Phone:</strong> <a href="tel:+8801884445550" className="text-primary underline">+880 1884-445550</a>
+              {DEFAULT_CONTACT_EMAIL && (
+                <>
+                  <strong>Email:</strong> <a href={`mailto:${DEFAULT_CONTACT_EMAIL}`} className="text-primary underline">{DEFAULT_CONTACT_EMAIL}</a>
+                  <br />
+                </>
+              )}
+              Reach us via the <Link href="/contact" className="text-primary underline">contact page</Link> for any privacy request.
             </p>
           </div>
 

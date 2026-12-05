@@ -1,6 +1,6 @@
 import type { SizeChartRow } from "./catalog";
 
-// MEGHRO v2 — Phase 2.5: shared size charts.
+// JxShoes v2 — Phase 2.5: shared size charts.
 // Single source of truth for the static /size-guide page and the
 // per-category default used on the product page when a product has
 // no custom size_chart.

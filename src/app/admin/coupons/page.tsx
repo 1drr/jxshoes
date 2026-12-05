@@ -254,7 +254,7 @@ export default function AdminCouponsPage() {
                   <Input
                     value={draft.code}
                     onChange={(e) => setDraft({ ...draft, code: e.target.value.toUpperCase() })}
-                    placeholder="MEGHRO100"
+                    placeholder="WELCOME15"
                     className="mt-1 font-mono uppercase"
                     maxLength={30}
                     disabled={!!draft.id}

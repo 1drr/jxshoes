@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { sitemapProductSlugs } from "@/lib/sitemap-products";
+import { siteUrl } from "@/lib/brand-defaults";
 
-const BASE_URL = "https://meghro.com";
+const BASE_URL = siteUrl();
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [

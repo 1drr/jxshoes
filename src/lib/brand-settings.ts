@@ -1,6 +1,6 @@
 /**
  * Brand, media & customer-care settings — the 17 fields introduced by
- * Supabase migration 0009. They live in Cloudflare D1 (`meghro-ops`.store_settings),
+ * Supabase migration 0009. They live in the Cloudflare D1 ops binding (store_settings),
  * NOT in Supabase Postgres: the live database schema is frozen, and these are
  * display-only values (no money math), so D1 is the authoritative store.
  *

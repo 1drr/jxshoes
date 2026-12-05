@@ -371,7 +371,7 @@ export default function AdminProductsPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="font-display text-xs font-bold tracking-[0.2em] text-primary uppercase bg-primary/10 px-2 py-0.5 rounded">
-              MEGHRO Apparel
+              JxShoes Products
             </span>
           </div>
           <h1 className="text-4xl font-bold uppercase mt-1">Products &amp; Inventory</h1>

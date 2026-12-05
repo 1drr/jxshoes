@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-// MEGHRO v2 — Phase 5.2: Workers AI provider chain (free plan friendly).
+// JxShoes v2 — Phase 5.2: Workers AI provider chain (free plan friendly).
 // 1️⃣ Workers AI binding (zero extra cost, same worker)
 // 2️⃣ REST fallback via account token (works when binding is absent, e.g. some dev setups)
 // 3️⃣ { ok: false } — caller MUST degrade to the deterministic rule-based fallback.

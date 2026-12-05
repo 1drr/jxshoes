@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 const schema = z.object({
   orderId: z.string().uuid(),
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
     let number = order.phone.replace(/\D/g, "");
     if (number.startsWith("01")) number = `88${number}`;
     const due = Number(order.total) - Number(order.delivery_charge);
-    const message = `Dear ${order.customer_name}, your MEGHRO order #${order.order_number} is confirmed. Pay BDT ${due} on delivery. Thank you!`;
+    const message = `Dear ${order.customer_name}, your ${DEFAULT_BRAND_NAME} order #${order.order_number} is confirmed. Pay BDT ${due} on delivery. Thank you!`;
     const url = process.env["SMS_API_URL"] ?? "http://bulksmsbd.net/api/smsapi";
     const res = await fetch(
       `${url}?${new URLSearchParams({ api_key: apiKey, type: "text", number, senderid: senderId, message })}`

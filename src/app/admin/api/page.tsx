@@ -19,7 +19,7 @@ export default function AdminApiPage() {
     {
       id: "key_live_1",
       name: "Production Storefront Key",
-      prefix: "meghro_live_9a8f2...",
+      prefix: "jxs_live_•••••...",
       created: "12 Oct 2026",
       status: "active",
       type: "Production",
@@ -27,7 +27,7 @@ export default function AdminApiPage() {
     {
       id: "key_test_1",
       name: "ERP & POS Sync Sandbox",
-      prefix: "meghro_test_4b1c8...",
+      prefix: "jxs_test_•••••...",
       created: "16 Oct 2026",
       status: "active",
       type: "Sandbox",
@@ -171,8 +171,8 @@ export default function AdminApiPage() {
         </div>
         <div className="rounded-lg bg-zinc-950 p-4 font-mono text-xs text-zinc-200 overflow-x-auto">
           <code>
-            curl -X GET https://api.meghro.com/v1/orders \<br />
-            &nbsp;&nbsp;-H &quot;Authorization: Bearer meghro_live_••••••••••••&quot; \<br />
+            curl -X GET https://api.example.com/v1/orders \<br />
+            &nbsp;&nbsp;-H &quot;Authorization: Bearer jxs_live_••••••••••••&quot; \<br />
             &nbsp;&nbsp;-H &quot;Content-Type: application/json&quot;
           </code>
         </div>

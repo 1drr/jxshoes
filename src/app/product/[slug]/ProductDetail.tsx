@@ -21,6 +21,7 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { finalPrice, productQuery, taka, categoriesQuery, productsQuery, publicSettingsQuery, type Category } from "@/lib/store";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 import {
   categoryIdsOfProduct,
   parseSizeChart,
@@ -202,9 +203,10 @@ export function ProductDetail({ slug }: { slug: string }) {
   };
 
   // "Share feedback" — WhatsApp deep link with prefilled product context.
-  const waNumber = settings?.whatsapp_number?.replace(/[^\d]/g, "") || "8801884445550";
+  const waBrand = settings?.brand_name?.trim() || DEFAULT_BRAND_NAME;
+  const waNumber = settings?.whatsapp_number?.replace(/[^\d]/g, "") || "";
   const feedbackHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
-    `Hi MEGHRO! Here is my feedback for "${p.name}" (${taka(finalPrice(p))}):\n\n`
+    `Hi ${waBrand}! Here is my feedback for "${p.name}" (${taka(finalPrice(p))}):\n\n`
   )}`;
 
   return (
@@ -465,14 +467,16 @@ export function ProductDetail({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <a
-            href={feedbackHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input bg-background px-8 text-sm font-medium shadow-xs transition hover:bg-accent"
-          >
-            <MessageCircle className="size-4" /> Share feedback
-          </a>
+          {waNumber && (
+            <a
+              href={feedbackHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-input bg-background px-8 text-sm font-medium shadow-xs transition hover:bg-accent"
+            >
+              <MessageCircle className="size-4" /> Share feedback
+            </a>
+          )}
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -505,11 +509,18 @@ export function ProductDetail({ slug }: { slug: string }) {
         </div>
         {displayReviews.length === 0 && (
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            No reviews published for this product yet — be the first to{" "}
-            <a href={feedbackHref} target="_blank" rel="noopener noreferrer" className="text-primary underline">
-              share feedback on WhatsApp
-            </a>
-            .
+            No reviews published for this product yet
+            {waNumber ? (
+              <>
+                {" — be the first to "}
+                <a href={feedbackHref} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                  share feedback on WhatsApp
+                </a>
+                .
+              </>
+            ) : (
+              "."
+            )}
           </p>
         )}
       </section>

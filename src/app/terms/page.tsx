@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { DEFAULT_BRAND_NAME, DEFAULT_CONTACT_EMAIL } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "Terms of Service — MEGHRO",
-  description: "Terms and conditions governing purchases, delivery, and customer services at MEGHRO.",
+  title: `Terms of Service — ${DEFAULT_BRAND_NAME}`,
+  description: `Terms and conditions governing purchases, delivery, and customer services at ${DEFAULT_BRAND_NAME}.`,
 };
 
 export default function TermsPage() {
@@ -19,7 +20,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Please read these terms and conditions carefully before placing an order on MEGHRO.
+            Please read these terms and conditions carefully before placing an order on {DEFAULT_BRAND_NAME}.
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Effective Date: October 2026
@@ -34,7 +35,7 @@ export default function TermsPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">1. Overview & Acceptance</h2>
             <p className="mt-2">
-              By accessing our website and placing an order with MEGHRO (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;),
+              By accessing our website and placing an order with {DEFAULT_BRAND_NAME} (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo;),
               you agree to be bound by the following terms, conditions, and store policies. These terms apply to all shoppers,
               guest checkouts, and visitors across Bangladesh.
             </p>
@@ -43,7 +44,7 @@ export default function TermsPage() {
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">2. Products & Pricing Integrity</h2>
             <p className="mt-2">
-              All prices displayed on MEGHRO are in Bangladeshi Taka (BDT). We take great care to ensure accurate representations
+              All prices displayed on {DEFAULT_BRAND_NAME} are in Bangladeshi Taka (BDT). We take great care to ensure accurate representations
               of garment fabrics, colors, and cuts. Because screens and monitor calibrations vary, slight color tone nuances may occur.
             </p>
             <p className="mt-2">
@@ -60,7 +61,7 @@ export default function TermsPage() {
               in Cash on Delivery (COD) upon physical receipt of the parcel.
             </p>
             <p className="mt-2">
-              If the delivery advance is not submitted within 24 hours of order placement, MEGHRO reserves the right to release
+              If the delivery advance is not submitted within 24 hours of order placement, {DEFAULT_BRAND_NAME} reserves the right to release
               the reserved inventory back into public stock.
             </p>
           </div>
@@ -69,7 +70,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold uppercase text-foreground">4. Shipping & Logistics</h2>
             <p className="mt-2">
               Standard delivery takes 1–2 business days within Dhaka metropolitan areas and 2–4 business days across all 64
-              districts. MEGHRO partners with reputable national courier networks (such as Steadfast and Pathao). While we strive
+              districts. {DEFAULT_BRAND_NAME} partners with reputable national courier networks (such as Steadfast and Pathao). While we strive
               for punctual delivery, transit schedules may rarely be impacted by adverse weather, natural disruptions, or national holidays.
             </p>
           </div>
@@ -105,14 +106,14 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold uppercase text-foreground">7. Intellectual Property</h2>
             <p className="mt-2">
               All brand assets, photography, website styling, text content, logos, and creative media are the exclusive property
-              of MEGHRO. Unauthorized reproduction, scraping, or commercial exploitation without prior written consent is strictly prohibited.
+              of {DEFAULT_BRAND_NAME}. Unauthorized reproduction, scraping, or commercial exploitation without prior written consent is strictly prohibited.
             </p>
           </div>
 
           <div>
             <h2 className="text-xl font-bold uppercase text-foreground">8. Governing Law & Jurisdiction</h2>
             <p className="mt-2">
-              These terms and conditions are governed by and construed in accordance with the laws of the People&apos;s Republic of Bangladesh, including applicable Digital Commerce Directives. Any disputes arising in connection with orders placed on MEGHRO shall be subject to the exclusive jurisdiction of the competent courts in Dhaka, Bangladesh.
+              These terms and conditions are governed by and construed in accordance with the laws of the People&apos;s Republic of Bangladesh, including applicable Digital Commerce Directives. Any disputes arising in connection with orders placed on {DEFAULT_BRAND_NAME} shall be subject to the exclusive jurisdiction of the competent courts in Dhaka, Bangladesh.
             </p>
           </div>
 
@@ -122,10 +123,11 @@ export default function TermsPage() {
               Questions regarding these Terms of Service may be directed to our customer support desk:
             </p>
             <div className="mt-3 rounded-lg border bg-accent/20 p-4 text-xs text-foreground">
-              <p><strong>MEGHRO Customer Support</strong></p>
-              <p className="mt-1">House 14, Road 8, Dhanmondi, Dhaka, Bangladesh</p>
-              <p>Email: <a href="mailto:meghro@gmail.com" className="text-primary underline">meghro@gmail.com</a></p>
-              <p>Phone: <a href="tel:+8801884445550" className="text-primary underline">+880 1884-445550</a></p>
+              <p><strong>{DEFAULT_BRAND_NAME} Customer Support</strong></p>
+              {DEFAULT_CONTACT_EMAIL && (
+                <p>Email: <a href={`mailto:${DEFAULT_CONTACT_EMAIL}`} className="text-primary underline">{DEFAULT_CONTACT_EMAIL}</a></p>
+              )}
+              <p className="mt-1">Reach us any time via the <Link href="/contact" className="text-primary underline">contact page</Link> — current phone, WhatsApp and business hours are listed there.</p>
             </div>
           </div>
 

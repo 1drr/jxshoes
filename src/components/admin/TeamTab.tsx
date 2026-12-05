@@ -162,7 +162,7 @@ export function TeamTab() {
             </div>
             <div>
               <Label className="text-xs font-bold">Email</Label>
-              <Input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} className="mt-1" placeholder="member@meghro.com" />
+              <Input type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} className="mt-1" placeholder="member@example.com" />
             </div>
             <div>
               <Label className="text-xs font-bold">Role</Label>

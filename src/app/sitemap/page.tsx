@@ -10,10 +10,11 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
+import { DEFAULT_BRAND_NAME, DEFAULT_CONTACT_EMAIL } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "HTML Sitemap — MEGHRO",
-  description: "Navigate all pages, categories, customer support guides, and legal policies on MEGHRO.",
+  title: `HTML Sitemap — ${DEFAULT_BRAND_NAME}`,
+  description: `Navigate all pages, categories, customer support guides, and legal policies on ${DEFAULT_BRAND_NAME}.`,
 };
 
 const siteSections = [
@@ -80,7 +81,7 @@ export default function SitemapPage() {
             Site Directory
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Easily locate any department, shopping tool, sizing chart, policy, or customer care resource across MEGHRO.
+            Easily locate any department, shopping tool, sizing chart, policy, or customer care resource across {DEFAULT_BRAND_NAME}.
           </p>
           <div className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <FileCode2 className="size-4 text-primary" />
@@ -144,14 +145,16 @@ export default function SitemapPage() {
             Need Direct Help Finding An Item?
           </p>
           <p className="mt-1">
-            Our Dhaka customer support team is available everyday from 9:00 AM to 10:00 PM via{" "}
-            <a href="tel:+8801884445550" className="text-primary font-medium underline">
-              +880 1884-445550
-            </a>{" "}
-            or email at{" "}
-            <a href="mailto:meghro@gmail.com" className="text-primary font-medium underline">
-              meghro@gmail.com
-            </a>
+            Our customer support team is available via the{" "}
+            <Link href="/contact" className="text-primary font-medium underline">contact page</Link>{" "}
+            {DEFAULT_CONTACT_EMAIL && (
+              <>
+                or email at{" "}
+                <a href={`mailto:${DEFAULT_CONTACT_EMAIL}`} className="text-primary font-medium underline">
+                  {DEFAULT_CONTACT_EMAIL}
+                </a>
+              </>
+            )}
             .
           </p>
         </div>

@@ -3,9 +3,10 @@ import { Ruler, Sparkles, CheckCircle2, ArrowRight } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
 import { HENLEY_CHART, POLO_CHART, TEE_CHART } from "@/lib/size-charts";
+import { DEFAULT_BRAND_NAME } from "@/lib/brand-defaults";
 
 export const metadata = {
-  title: "Size Guide & Fit Chart — MEGHRO",
+  title: `Size Guide & Fit Chart — ${DEFAULT_BRAND_NAME}`,
   description: "Find your ideal fit with our exact measurements in inches and cm for T-Shirts, Polos, and Henleys.",
 };
 
@@ -23,7 +24,7 @@ export default function SizeGuidePage() {
             Size &amp; Fit Guide
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-foreground/80 md:text-base">
-            Every MEGHRO garment is cut to an authentic Bangladeshi regular comfort fit.
+            Every {DEFAULT_BRAND_NAME} pair is sized to an authentic Bangladeshi regular comfort fit.
             Measure your favorite tee and match the chart below to pick your accurate size.
           </p>
         </div>

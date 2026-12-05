@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-// MEGHRO v2 — Phase 6.2: server-side reads for PDP metadata & JSON-LD.
+// JxShoes v2 — Phase 6.2: server-side reads for PDP metadata & JSON-LD.
 // Public anon client only — no secrets reach the client bundle.
 
 export type PdpProduct = Database["public"]["Tables"]["products"]["Row"];

@@ -32,7 +32,7 @@ export function eventLabel(action: string) {
  * Uploads an image to the Cloudinary CDN and returns its permanent URL.
  * All admin uploads (products, categories, media manager, photo editor) go
  * through here so every image is stored in Cloudinary, organized per folder:
- *   meghro/products | meghro/categories | meghro/media
+ *   jxshoes/products | jxshoes/categories | jxshoes/media
  */
 export async function uploadProductImage(
   file: File,
