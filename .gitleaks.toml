@@ -1,0 +1,13 @@
+# Gitleaks configuration — secret scanning (local: `gitleaks detect`).
+# Extends the default rule set. Placeholder values in `.env.example` and
+# documentation folders are allowlisted — never real credentials.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders and reference material"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)docs/''',
+]

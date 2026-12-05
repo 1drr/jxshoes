@@ -1,0 +1,32 @@
+# Tasks
+
+> **v2 rollout complete — 2026-11-03.** `feature/brand-catalog-v2` (PR #7) merged to `main` and deployed to Cloudflare Workers production (CD success; meghro.com live-verified). Full changelog and phase status: `docs/TODO.md` (Phases 0–7, session log). Remaining owner-input items below are marked `[ ]`: auto-SMS key, contact address, invoice signature, bKash number in Admin Settings, GSC sitemap submit.
+- [x] Product photo zoom: verified 2x magnification follows the mouse, resets on exit, and leaves touch scrolling unchanged.
+- [x] SEO review: router-derived sitemap includes public pages and active products; robots.txt references it; XML endpoint and five focused tests verified.
+- [x] Disable new account signups and remove signup from the admin login page; retain existing admin sign-in.
+- [x] Add customer order tracking using order number and phone, without exposing other customer information.
+- [x] Add admin stock quantities and low-stock alerts.
+- [x] Show the actual live shopper count in a corner of the store.
+- [x] Hide the Edit with Lovable badge with the required approval.
+- [x] Verify customer tracking, wrong-phone privacy, live visitor changes, stock reservation/cancellation and inventory unit tests.
+- [x] Verify stock editing and alerts through signed-in admin UI (stock counts, low-stock/sold-out filters shown in Products).
+- [x] AI style finder: shoppers describe outfit/occasion/size/budget and get catalog suggestions.
+- [x] Admin dashboard date picker showing that day's (default today) order totals.
+- [x] Verify dashboard date picker in signed-in admin UI (Dhaka today's order count, sales total and per-status counts shown).
+- [x] bKash delivery-charge payment page after checkout (sender number), admin sees paid/unpaid.
+- [ ] Auto SMS on confirm — built; waiting on owner SMS API key (SMS_API_KEY, SMS_SENDER_ID).
+- [x] Owner signed up at /auth (music.sr2007@gmail.com, admin) — dashboard, stock alerts, tracking and order history verified.
+- [x] Footer social links: facebook.com/meghro, instagram.com/meghro, tiktok.com/@meghro.
+- [ ] Contact address — phone/email done; waiting on owner address.
+- [x] Admin order workflow buttons (confirm payment+order, dispatch, delivered) and a dispatch queue page to dispatch orders one by one.
+- [x] Replace "Easy exchange" wording with 'Return policy'.
+- [x] Add a Home button to the store menu.
+- [x] Timestamped history on each admin order showing who confirmed payment, dispatched and marked delivered.
+- [x] Customer-facing order tracking page (order number + phone) — already live at /track-order, re-verified.
+- [x] music.sr2007@gmail.com is an admin (granted by the signup trigger); admin panel checked while signed in.
+- [x] Meta Pixel: Pixel ID in Admin Settings; PageView, ViewContent, AddToCart, InitiateCheckout, Purchase.
+- [x] Place a real test order (#1005) and check confirm/dispatch/delivered on /track-order.
+- [ ] Auto email when admin confirms an order — waiting on owner sender domain.
+- [x] Collect and save customer email at checkout; verified order #1006 in admin, then cancelled the test order.
+- [x] bKash approval by admin confirms the order (existing "Confirm payment & order" button).
+- [x] Order-received email to customer after checkout (sends once notify.meghro.com DNS verifies)

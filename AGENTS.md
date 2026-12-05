@@ -1,0 +1,18 @@
+# AGENTS.md
+- Guest checkout goes through the `place_order` SQL function (security definer) so prices and delivery are recalculated server-side; never insert orders directly from the client.
+- Email checkout uses `place_order_with_email`, which validates and saves email transactionally around `place_order`; the original RPC remains compatible with published clients.
+- Admin access is checked via `has_role` on `user_roles`; the first account to sign up is auto-granted admin by a trigger.
+- Product images live in a private storage bucket (public buckets are blocked); uploads store a 10-year signed URL in `products.images`.
+- Cart lives in localStorage (`src/lib/cart.tsx`) until checkout.
+- Customer tracking uses the narrow `track_order` RPC with an order number and matching phone; never expose order rows publicly.
+- Inventory is reserved transactionally by order-item triggers and restored on cancellation; low-stock thresholds are per product so alerts follow saved inventory.
+- Public live shopper counts use Realtime Presence, deduplicated by browser identity and cleaned up on visibility changes/unmount; never fabricate visitor numbers.
+- AI style finder runs in a public server function; the server re-filters AI picks against active, in-stock, in-size, in-budget products so the model can never surface invented or ineligible items.
+- Delivery-charge bKash payments are manual: customers submit a sender number via the narrow submit_delivery_payment RPC (order number + matching phone); admins verify. Confirmation SMS is sent by an admin-only server function, at most once per order.
+- Sitemap URLs derive from required route-level staticData.sitemap decisions; the authenticated subtree is excluded, and dynamic products use paginated session-free public reads so private data never enters search discovery.
+- ProductPhoto owns pointer-following hover magnification and resets on exit or image change; touch devices retain normal scrolling without hover zoom.
+- Order emails are sent by a public server function that re-verifies order number + phone and only within 30 min of placement; idempotent per order.
+- The settings table is admin-read only; shoppers get delivery charges and pixel id via the narrow `public_store_settings` RPC, and the bKash number only via `delivery_payment_info`, so new config columns stay private by default.
+- Categories are publicly readable only when they contain an active product (admins see all); keep catalog reads tied to visible products.
+- Trigger functions have EXECUTE revoked from anon/authenticated; only intended RPCs and `has_role` (needed inside RLS) stay callable.
+- Business logic lives in Postgres functions/triggers and RLS; any backend migration (e.g. to D1) must reimplement these as server-side checks before cutover.

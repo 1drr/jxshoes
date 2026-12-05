@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Big Shoulders Display", "Hind Siliguri", "Oswald", sans-serif;
+  --font-sans: "Manrope", "Hind Siliguri", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sale: var(--sale);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.375rem;
+  --background: oklch(0.995 0.003 200);
+  --foreground: oklch(0.27 0.045 215);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.27 0.045 215);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.27 0.045 215);
+  /* #00333D deep teal */
+  --primary: oklch(0.3 0.055 215);
+  /* #E6FFFF icy mint */
+  --primary-foreground: oklch(0.985 0.025 195);
+  --secondary: oklch(0.96 0.025 195);
+  --secondary-foreground: oklch(0.3 0.055 215);
+  --muted: oklch(0.965 0.008 200);
+  --muted-foreground: oklch(0.5 0.03 215);
+  --accent: oklch(0.93 0.04 190);
+  --accent-foreground: oklch(0.3 0.055 215);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --sale: oklch(0.6 0.2 30);
+  --border: oklch(0.91 0.015 200);
+  --input: oklch(0.89 0.015 200);
+  --ring: oklch(0.45 0.07 210);
+  --chart-1: oklch(0.3 0.055 215);
+  --chart-2: oklch(0.6 0.1 190);
+  --chart-3: oklch(0.75 0.08 190);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.6 0.2 30);
+  --sidebar: oklch(0.3 0.055 215);
+  --sidebar-foreground: oklch(0.985 0.025 195);
+  --sidebar-primary: oklch(0.985 0.025 195);
+  --sidebar-primary-foreground: oklch(0.3 0.055 215);
+  --sidebar-accent: oklch(0.36 0.055 215);
+  --sidebar-accent-foreground: oklch(0.985 0.025 195);
+  --sidebar-border: oklch(0.38 0.05 215);
+  --sidebar-ring: oklch(0.6 0.1 190);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-photo { cursor: zoom-in; }
+  .product-photo img { transition: transform 180ms ease-out; }
+  .product-photo[data-zoomed="true"] img { transform: scale(2); }
+}
+
+/* ---- Reviews marquee (continuous right-to-left swipe) ---- */
+@keyframes marquee-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 50s linear infinite;
+  will-change: transform;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Soft fade edges so cards glide out of view elegantly */
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee-mask { mask-image: none; -webkit-mask-image: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-photo img { transition: none; }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body {
+    background-color: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print\:hidden {
+    display: none !important;
+  }
+}
