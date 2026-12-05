@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getRepositories } from "@/server/repositories";
 import type { Category, Product, Review, ReviewWithProduct } from "@/server/repositories/types";
 /** JSON value tree (kept local so the facade is provider-agnostic). */
-type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
 
 export type { Review, ReviewWithProduct };
 
